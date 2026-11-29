@@ -83,16 +83,19 @@ func (c *InMemoryTokenCache) Get(subjectToken, resource string) (TokenExchangeRe
 
 func (c *InMemoryTokenCache) Set(subjectToken, resource string, token TokenExchangeResponse) {
 	key := cacheKey(subjectToken, resource)
-	remaining := time.Unix(token.IssuedAt+int64(token.ExpiresIn), 0).Sub(time.Now())
-	if remaining <= 0 {
+	expiresAt := time.Unix(token.IssuedAt+int64(token.ExpiresIn), 0)
+	if !time.Now().Before(expiresAt) {
 		return
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if !time.Now().Before(expiresAt) {
+		return
+	}
 	if _, ok := c.entries[key]; ok {
 		c.removeOrder(key)
 	}
-	c.entries[key] = cacheEntry{token: token, expiresAt: time.Now().Add(remaining)}
+	c.entries[key] = cacheEntry{token: token, expiresAt: expiresAt}
 	c.order = append(c.order, key)
 	for len(c.entries) > c.maxEntries {
 		oldest := c.order[0]

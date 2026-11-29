@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-func TestInMemoryTokenCacheExpiredUpdateKeepsExistingEntryInEvictionOrder(t *testing.T) {
+func TestInMemoryTokenCacheExpiredUpdateKeepsExistingEntry(t *testing.T) {
 	cache := MustInMemoryTokenCache(1)
 	now := time.Now().Unix()
 
@@ -22,6 +22,9 @@ func TestInMemoryTokenCacheExpiredUpdateKeepsExistingEntryInEvictionOrder(t *tes
 		IssuedAt:    now - 120,
 		ExpiresIn:   60,
 	})
+	if token, ok := cache.Get("subject-a", "resource"); !ok || token.AccessToken != "valid-a" {
+		t.Fatalf("expired update replaced the valid token: token=%q ok=%t", token.AccessToken, ok)
+	}
 	cache.Set("subject-b", "resource", TokenExchangeResponse{
 		AccessToken: "valid-b",
 		IssuedAt:    now,

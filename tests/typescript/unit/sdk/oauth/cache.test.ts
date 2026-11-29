@@ -66,6 +66,16 @@ describe('InMemoryTokenCache', () => {
     expect(cache.get('subject-a', 'resource://api')).toBe(second)
   })
 
+  it('keeps an existing entry when its replacement is already expired', () => {
+    const existing = makeToken(900)
+    const expired = makeToken(1, Math.floor(Date.now() / 1000) - 10)
+    cache.set('subject-a', 'resource://api', existing)
+
+    cache.set('subject-a', 'resource://api', expired)
+
+    expect(cache.get('subject-a', 'resource://api')).toBe(existing)
+  })
+
   it('does not store raw subject tokens in cache keys', () => {
     const token = makeToken(900)
     cache.set('sensitive-subject-token', 'resource://api', token)
