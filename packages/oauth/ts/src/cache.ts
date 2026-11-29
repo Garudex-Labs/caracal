@@ -46,11 +46,11 @@ export class InMemoryTokenCache implements TokenCache {
 
   set(subjectToken: string, resource: string, token: TokenExchangeResponse): void {
     const key = cacheKey(subjectToken, resource)
+    const remainingMs = (token.issuedAt + token.expiresIn) * 1000 - Date.now()
+    if (remainingMs <= 0) return
     if (this.map.has(key)) {
       this.map.delete(key)
     }
-    const remainingMs = (token.issuedAt + token.expiresIn) * 1000 - Date.now()
-    if (remainingMs <= 0) return
     this.map.set(key, { token, expiresAtMonoMs: performance.now() + remainingMs })
     while (this.map.size > this.maxEntries) {
       const oldest = this.map.keys().next().value
