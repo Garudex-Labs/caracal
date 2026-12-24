@@ -22,7 +22,7 @@ import { OperatorEvidence } from "@/components/console/OperatorEvidence";
 import { OperatorPolicyDraft } from "@/components/console/OperatorPolicyDraft";
 import type { OperatorNoticeSeverity } from "@/platform/state/operatorNotices";
 import { Reasoning, ReasoningContent, ReasoningTrigger } from "@/components/ai-elements/reasoning";
-import { Response } from "@/components/ai-elements/response";
+import { Response } from "@/components/ai-elements/lazy-response";
 import {
   Queue,
   QueueItem,
@@ -1714,9 +1714,8 @@ function NewChatHero({
     () => HERO_GREETINGS[Math.floor(Math.random() * HERO_GREETINGS.length)],
     [],
   );
-  const suggestionsRef = useRef<HTMLDivElement>(null);
 
-  // Lead the suggestion strip with the action that fits this zone's setup, leaving the rest in
+  // Lead the suggestions with the action that fits this zone's setup, leaving the rest in
   // their catalog order. The applications read is React Query cached and skipped until a zone is
   // active, so the empty state never blocks on the network to render.
   const apps = useApplications(zoneId);
@@ -1727,82 +1726,10 @@ function NewChatHero({
     return [leadItem, ...SUGGESTIONS.filter((item) => item.id !== lead)];
   }, [apps.data]);
 
-  // Make the suggestion strip scrollable by every natural gesture: a vertical wheel is
-  // translated to a sideways scroll (taking over only once an edge is reached so the page
-  // still scrolls past it), and a click-drag pans the row. Pointer capture keeps the drag
-  // smooth even when the cursor leaves the strip.
-  useEffect(() => {
-    const row = suggestionsRef.current;
-    if (!row) return;
-
-    function onWheel(event: WheelEvent) {
-      if (!row) return;
-      const delta = Math.abs(event.deltaY) > Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
-      if (delta === 0) return;
-      const atStart = row.scrollLeft <= 0;
-      const atEnd = row.scrollLeft + row.clientWidth >= row.scrollWidth - 1;
-      if ((delta > 0 && atEnd) || (delta < 0 && atStart)) return;
-      event.preventDefault();
-      row.scrollLeft += delta;
-    }
-
-    let dragging = false;
-    let startX = 0;
-    let startScroll = 0;
-    let moved = false;
-
-    function onPointerDown(event: PointerEvent) {
-      if (!row || event.button !== 0) return;
-      dragging = true;
-      moved = false;
-      startX = event.clientX;
-      startScroll = row.scrollLeft;
-    }
-    function onPointerMove(event: PointerEvent) {
-      if (!row || !dragging) return;
-      const dx = event.clientX - startX;
-      if (Math.abs(dx) > 3) {
-        moved = true;
-        row.setPointerCapture(event.pointerId);
-        row.style.cursor = "grabbing";
-      }
-      row.scrollLeft = startScroll - dx;
-    }
-    function endDrag(event: PointerEvent) {
-      if (!row) return;
-      dragging = false;
-      row.style.cursor = "";
-      if (row.hasPointerCapture(event.pointerId)) row.releasePointerCapture(event.pointerId);
-    }
-    // Suppress the click that ends a drag so panning never fires a suggestion.
-    function onClickCapture(event: MouseEvent) {
-      if (moved) {
-        event.preventDefault();
-        event.stopPropagation();
-        moved = false;
-      }
-    }
-
-    row.addEventListener("wheel", onWheel, { passive: false });
-    row.addEventListener("pointerdown", onPointerDown);
-    row.addEventListener("pointermove", onPointerMove);
-    row.addEventListener("pointerup", endDrag);
-    row.addEventListener("pointercancel", endDrag);
-    row.addEventListener("click", onClickCapture, true);
-    return () => {
-      row.removeEventListener("wheel", onWheel);
-      row.removeEventListener("pointerdown", onPointerDown);
-      row.removeEventListener("pointermove", onPointerMove);
-      row.removeEventListener("pointerup", endDrag);
-      row.removeEventListener("pointercancel", endDrag);
-      row.removeEventListener("click", onClickCapture, true);
-    };
-  }, []);
-
   return (
     <div className="scrollbar-thin flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <div className="flex min-h-full flex-col items-center justify-center px-4 py-12">
-        <div className="flex w-full max-w-2xl flex-col items-center gap-8">
+      <div className="flex min-h-full flex-col items-center justify-center-safe px-4 py-6 sm:py-12">
+        <div className="flex w-full max-w-2xl flex-col items-center gap-5 sm:gap-8">
           <div className="flex animate-fade-in flex-col items-center gap-2.5 text-center">
             <h2 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
               {greeting}
@@ -1821,35 +1748,22 @@ function NewChatHero({
             />
           </div>
 
-          <div
-            className="w-full animate-fade-in"
-            style={{
-              maskImage:
-                "linear-gradient(to right, transparent, black 1.25rem, black calc(100% - 1.25rem), transparent)",
-              WebkitMaskImage:
-                "linear-gradient(to right, transparent, black 1.25rem, black calc(100% - 1.25rem), transparent)",
-            }}
-          >
-            <div
-              ref={suggestionsRef}
-              className="scrollbar-none flex cursor-grab items-center gap-2 overflow-x-auto overflow-y-hidden px-5 py-2 [touch-action:pan-x] select-none"
-            >
-              {suggestions.map((suggestion) => {
-                const Icon = suggestion.icon;
-                return (
-                  <button
-                    key={suggestion.title}
-                    onClick={() => onPick(suggestion.title)}
-                    disabled={pending}
-                    title={suggestion.hint}
-                    className="group inline-flex h-8 shrink-0 items-center gap-2 rounded-full border border-border bg-card px-3.5 text-xs text-muted-foreground shadow-sm transition-colors hover:border-accent-purple/40 hover:bg-accent hover:text-foreground disabled:opacity-50"
-                  >
-                    <Icon className="h-3.5 w-3.5 text-muted-foreground transition-colors group-hover:text-accent-purple" />
-                    {suggestion.title}
-                  </button>
-                );
-              })}
-            </div>
+          <div className="flex w-full animate-fade-in flex-wrap justify-center gap-2">
+            {suggestions.map((suggestion) => {
+              const Icon = suggestion.icon;
+              return (
+                <button
+                  key={suggestion.title}
+                  onClick={() => onPick(suggestion.title)}
+                  disabled={pending}
+                  title={suggestion.hint}
+                  className="group inline-flex min-h-8 max-w-full items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1 text-xs text-muted-foreground shadow-sm transition-colors hover:border-accent-purple/40 hover:bg-accent hover:text-foreground disabled:opacity-50"
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-colors group-hover:text-accent-purple" />
+                  {suggestion.title}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
