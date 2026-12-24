@@ -346,7 +346,11 @@ function ApplicationsPage({ zoneId, zoneName }: { zoneId: string; zoneName: stri
               toast({ tone: "success", title: "Application created", description: app.name });
             }
           } catch (err) {
-            toast({ tone: "error", title: "Create failed", description: errorMessage(err) });
+            toast({
+              tone: "error",
+              title: "Could not create application",
+              description: errorMessage(err),
+            });
           }
         }}
       />

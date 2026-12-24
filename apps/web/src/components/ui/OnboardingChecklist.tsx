@@ -9,6 +9,7 @@ import { createPortal } from "react-dom";
 
 import { cx } from "@/lib/cx";
 import { Button } from "./Primitives";
+import { useDialog } from "./useDialog";
 
 export type StepMedia =
   | { type: "image"; src: string; alt?: string }
@@ -338,19 +339,16 @@ function CoachmarkOverlay({
     };
   }, [step.targetSelector, update]);
 
+  const dialog = useDialog(true, onClose);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      else if (e.key === "ArrowRight" && !isLast) onNext();
+      if (!dialog.current?.contains(document.activeElement)) return;
+      if (e.key === "ArrowRight" && !isLast) onNext();
       else if (e.key === "ArrowLeft" && !isFirst) onPrev();
-      else if (e.key === "Enter") {
-        e.preventDefault();
-        onPrimary();
-      }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [isFirst, isLast, onNext, onPrev, onPrimary, onClose]);
+  }, [isFirst, isLast, onNext, onPrev, dialog]);
 
   const primaryLabel = step.actionLabel ?? (manualCompletion ? "Mark complete" : "Take me there");
 
@@ -393,7 +391,7 @@ function CoachmarkOverlay({
               Skip
             </Button>
           ) : null}
-          <Button size="sm" onClick={onPrimary}>
+          <Button size="sm" autoFocus onClick={onPrimary}>
             {primaryLabel}
           </Button>
         </div>
@@ -409,6 +407,8 @@ function CoachmarkOverlay({
     return (
       <div
         className="animate-fade-in fixed inset-0 z-[60] flex items-center justify-center bg-overlay/50 p-4 backdrop-blur-[1px]"
+        ref={dialog}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="coachmark-title"
@@ -437,6 +437,8 @@ function CoachmarkOverlay({
   return (
     <div
       className="animate-fade-in pointer-events-none fixed inset-0 z-[60]"
+      ref={dialog}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby="coachmark-title"

@@ -11,6 +11,7 @@ import { createPortal } from "react-dom";
 
 import { NavIcon } from "@/components/console/NavIcon";
 import { LockBadge } from "@/components/ui";
+import { useDialog } from "@/components/ui/useDialog";
 import { cx } from "@/lib/cx";
 import { useActiveZone, useSystemZoneView } from "@/platform/api/hooks";
 import { isHideLockedPath } from "@/platform/nav/hideLock";
@@ -71,7 +72,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
 
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const dialog = useDialog(open, onClose);
   const listRef = useRef<HTMLDivElement>(null);
 
   const commands = useMemo<Command[]>(() => {
@@ -233,8 +234,6 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     if (!open) return;
     setQuery("");
     setActive(0);
-    const id = requestAnimationFrame(() => inputRef.current?.focus());
-    return () => cancelAnimationFrame(id);
   }, [open]);
 
   useEffect(() => {
@@ -244,25 +243,21 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-        return;
-      }
+      if (!dialog.current?.contains(document.activeElement)) return;
       if (event.key === "ArrowDown") {
         event.preventDefault();
         setActive((value) => (results.length ? (value + 1) % results.length : 0));
       } else if (event.key === "ArrowUp") {
         event.preventDefault();
         setActive((value) => (results.length ? (value - 1 + results.length) % results.length : 0));
-      } else if (event.key === "Enter") {
+      } else if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
         event.preventDefault();
         results[active]?.run();
       }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, results, active, onClose]);
+  }, [open, results, active, dialog]);
 
   useEffect(() => {
     if (!open) return;
@@ -279,6 +274,8 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
         onClick={onClose}
       />
       <div
+        ref={dialog}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label="Command palette"
@@ -300,7 +297,6 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             <path d="m20 20-3.2-3.2" />
           </svg>
           <input
-            ref={inputRef}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search or jump to…"
