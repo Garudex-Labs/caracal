@@ -17,7 +17,7 @@ import {
 
 import { cx } from "@/lib/cx";
 
-import { Response } from "./response";
+import { Response } from "./lazy-response";
 
 const MS_IN_S = 1000;
 const AUTO_CLOSE_DELAY = 1000;

@@ -22,7 +22,7 @@ import { OperatorEvidence } from "@/components/console/OperatorEvidence";
 import { OperatorPolicyDraft } from "@/components/console/OperatorPolicyDraft";
 import type { OperatorNoticeSeverity } from "@/platform/state/operatorNotices";
 import { Reasoning, ReasoningContent, ReasoningTrigger } from "@/components/ai-elements/reasoning";
-import { Response } from "@/components/ai-elements/response";
+import { Response } from "@/components/ai-elements/lazy-response";
 import {
   Queue,
   QueueItem,
@@ -41,7 +41,6 @@ import { Badge, Breadcrumbs, Button, ConfirmDialog, useToast } from "@/component
 import { cx } from "@/lib/cx";
 import {
   useActiveZone,
-  useApplications,
   useArchiveOperatorConversation,
   useCancelOperatorRun,
   useCreateOperatorConversation,
@@ -79,9 +78,7 @@ import {
   deriveTitle,
   formatRelative,
   groupConversations,
-  leadSuggestion,
   streamWindow,
-  type SuggestionId,
 } from "@/platform/operator/view";
 import {
   ArchiveGlyph,
@@ -89,28 +86,21 @@ import {
   CheckGlyph,
   CopyGlyph,
   ExpandGlyph,
-  HelpGlyph,
-  KeyGlyph,
-  LinkGlyph,
   OperatorGlyph,
   PanelGlyph,
   PencilGlyph,
-  PlugGlyph,
   PlusGlyph,
   RestoreGlyph,
-  RotateGlyph,
   ShrinkGlyph,
   StarGlyph,
   TrashGlyph,
-  TrimGlyph,
   ZoneGlyph,
-  type Glyph,
 } from "@/components/console/OperatorGlyphs";
+import { NewChatHero } from "@/components/console/NewChatHero";
 import { DeliberationReplay, DeliberationTrail } from "@/components/console/OperatorDeliberation";
 import { PlanArtifact, PlanHistoryRow } from "@/components/console/OperatorPlan";
 import {
   Composer,
-  HeroComposer,
   type ComposerControls,
   type SessionUsage,
 } from "@/components/console/OperatorComposer";
@@ -125,45 +115,6 @@ import type {
 export const Route = createFileRoute("/$accountId/$orgId/$zoneId/app/ai/{-$conversationNo}")({
   component: CaracalOperatorPage,
 });
-
-const SUGGESTIONS: { id: SuggestionId; title: string; hint: string; icon: Glyph }[] = [
-  {
-    id: "registerApp",
-    title: "Register an application",
-    hint: "Register a managed application",
-    icon: LinkGlyph,
-  },
-  {
-    id: "connectProvider",
-    title: "Connect a provider",
-    hint: "Broker credentials for a resource",
-    icon: PlugGlyph,
-  },
-  {
-    id: "defineResource",
-    title: "Define a resource",
-    hint: "Protect an API or service",
-    icon: TrimGlyph,
-  },
-  {
-    id: "grant",
-    title: "Grant access to a resource",
-    hint: "Grant scoped access",
-    icon: KeyGlyph,
-  },
-  {
-    id: "rotate",
-    title: "Rotate an application's credentials",
-    hint: "Issue a fresh secret",
-    icon: RotateGlyph,
-  },
-  {
-    id: "explainDeny",
-    title: "Why was a request denied?",
-    hint: "Explain a policy decision",
-    icon: HelpGlyph,
-  },
-];
 
 function CaracalOperatorPage() {
   const { data: enabled, isLoading } = useOperatorStatus();
@@ -237,20 +188,6 @@ const RAIL_COLLAPSED_WIDTH = "2.75rem";
 // every earlier turn but render only this tail, so scrolling stays smooth; the "show earlier"
 // control widens the window one page at a time.
 const STREAM_WINDOW = 40;
-
-// Short, clean openers for the new-chat hero. One is picked fresh on every mount - each refresh and
-// each new session - so the empty state greets the operator differently each time instead of
-// repeating one fixed line.
-const HERO_GREETINGS = [
-  "What are we operating?",
-  "What's the move?",
-  "Where do we start?",
-  "What needs doing?",
-  "Ready when you are.",
-  "What's on deck?",
-  "Let's make a change.",
-  "What can I do?",
-] as const;
 
 // The mode and autopilot chosen for the last new conversation are remembered so a fresh chat
 // opens the way the operator last worked. Mode defaults to the safer read-only "ask".
@@ -1684,175 +1621,6 @@ function OperatorQueue({
           </QueueSection>
         ) : null}
       </Queue>
-    </div>
-  );
-}
-
-// The new-conversation entry point: a centered prompt, the composer, and quick-action pills.
-function NewChatHero({
-  value,
-  onChange,
-  onSubmit,
-  onPick,
-  pending,
-  zoneId,
-  model,
-  onModelChange,
-  controls,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  onSubmit: () => void;
-  onPick: (text: string) => void;
-  pending: boolean;
-  zoneId: string | null;
-  model: string | null;
-  onModelChange: (id: string | null) => void;
-  controls: ComposerControls;
-}) {
-  const greeting = useMemo(
-    () => HERO_GREETINGS[Math.floor(Math.random() * HERO_GREETINGS.length)],
-    [],
-  );
-  const suggestionsRef = useRef<HTMLDivElement>(null);
-
-  // Lead the suggestion strip with the action that fits this zone's setup, leaving the rest in
-  // their catalog order. The applications read is React Query cached and skipped until a zone is
-  // active, so the empty state never blocks on the network to render.
-  const apps = useApplications(zoneId);
-  const suggestions = useMemo(() => {
-    const lead = leadSuggestion((apps.data?.length ?? 0) > 0);
-    const leadItem = SUGGESTIONS.find((item) => item.id === lead);
-    if (!leadItem) return SUGGESTIONS;
-    return [leadItem, ...SUGGESTIONS.filter((item) => item.id !== lead)];
-  }, [apps.data]);
-
-  // Make the suggestion strip scrollable by every natural gesture: a vertical wheel is
-  // translated to a sideways scroll (taking over only once an edge is reached so the page
-  // still scrolls past it), and a click-drag pans the row. Pointer capture keeps the drag
-  // smooth even when the cursor leaves the strip.
-  useEffect(() => {
-    const row = suggestionsRef.current;
-    if (!row) return;
-
-    function onWheel(event: WheelEvent) {
-      if (!row) return;
-      const delta = Math.abs(event.deltaY) > Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
-      if (delta === 0) return;
-      const atStart = row.scrollLeft <= 0;
-      const atEnd = row.scrollLeft + row.clientWidth >= row.scrollWidth - 1;
-      if ((delta > 0 && atEnd) || (delta < 0 && atStart)) return;
-      event.preventDefault();
-      row.scrollLeft += delta;
-    }
-
-    let dragging = false;
-    let startX = 0;
-    let startScroll = 0;
-    let moved = false;
-
-    function onPointerDown(event: PointerEvent) {
-      if (!row || event.button !== 0) return;
-      dragging = true;
-      moved = false;
-      startX = event.clientX;
-      startScroll = row.scrollLeft;
-    }
-    function onPointerMove(event: PointerEvent) {
-      if (!row || !dragging) return;
-      const dx = event.clientX - startX;
-      if (Math.abs(dx) > 3) {
-        moved = true;
-        row.setPointerCapture(event.pointerId);
-        row.style.cursor = "grabbing";
-      }
-      row.scrollLeft = startScroll - dx;
-    }
-    function endDrag(event: PointerEvent) {
-      if (!row) return;
-      dragging = false;
-      row.style.cursor = "";
-      if (row.hasPointerCapture(event.pointerId)) row.releasePointerCapture(event.pointerId);
-    }
-    // Suppress the click that ends a drag so panning never fires a suggestion.
-    function onClickCapture(event: MouseEvent) {
-      if (moved) {
-        event.preventDefault();
-        event.stopPropagation();
-        moved = false;
-      }
-    }
-
-    row.addEventListener("wheel", onWheel, { passive: false });
-    row.addEventListener("pointerdown", onPointerDown);
-    row.addEventListener("pointermove", onPointerMove);
-    row.addEventListener("pointerup", endDrag);
-    row.addEventListener("pointercancel", endDrag);
-    row.addEventListener("click", onClickCapture, true);
-    return () => {
-      row.removeEventListener("wheel", onWheel);
-      row.removeEventListener("pointerdown", onPointerDown);
-      row.removeEventListener("pointermove", onPointerMove);
-      row.removeEventListener("pointerup", endDrag);
-      row.removeEventListener("pointercancel", endDrag);
-      row.removeEventListener("click", onClickCapture, true);
-    };
-  }, []);
-
-  return (
-    <div className="scrollbar-thin flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <div className="flex min-h-full flex-col items-center justify-center px-4 py-12">
-        <div className="flex w-full max-w-2xl flex-col items-center gap-8">
-          <div className="flex animate-fade-in flex-col items-center gap-2.5 text-center">
-            <h2 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              {greeting}
-            </h2>
-          </div>
-
-          <div className="w-full animate-fade-in">
-            <HeroComposer
-              value={value}
-              onChange={onChange}
-              onSubmit={onSubmit}
-              pending={pending}
-              model={model}
-              onModelChange={onModelChange}
-              controls={controls}
-            />
-          </div>
-
-          <div
-            className="w-full animate-fade-in"
-            style={{
-              maskImage:
-                "linear-gradient(to right, transparent, black 1.25rem, black calc(100% - 1.25rem), transparent)",
-              WebkitMaskImage:
-                "linear-gradient(to right, transparent, black 1.25rem, black calc(100% - 1.25rem), transparent)",
-            }}
-          >
-            <div
-              ref={suggestionsRef}
-              className="scrollbar-none flex cursor-grab items-center gap-2 overflow-x-auto overflow-y-hidden px-5 py-2 [touch-action:pan-x] select-none"
-            >
-              {suggestions.map((suggestion) => {
-                const Icon = suggestion.icon;
-                return (
-                  <button
-                    key={suggestion.title}
-                    onClick={() => onPick(suggestion.title)}
-                    disabled={pending}
-                    title={suggestion.hint}
-                    className="group inline-flex h-8 shrink-0 items-center gap-2 rounded-full border border-border bg-card px-3.5 text-xs text-muted-foreground shadow-sm transition-colors hover:border-accent-purple/40 hover:bg-accent hover:text-foreground disabled:opacity-50"
-                  >
-                    <Icon className="h-3.5 w-3.5 text-muted-foreground transition-colors group-hover:text-accent-purple" />
-                    {suggestion.title}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
