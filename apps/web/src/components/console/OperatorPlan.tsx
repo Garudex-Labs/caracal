@@ -286,6 +286,7 @@ export function PlanArtifact({
 }) {
   const decide = useDecideOperatorPlan(zoneId, conversationId);
   const execute = useExecuteOperatorPlan(zoneId, conversationId);
+  const executePlan = execute.mutate;
   const busy = decide.isPending || execute.isPending;
   const decision = planDecision(plan);
   const mutatingCount = plan.steps.filter((step) => step.mutating).length;
@@ -324,9 +325,9 @@ export function PlanArtifact({
   useEffect(() => {
     if (plan.canExecute && requestedSeq.current !== plan.seq) {
       requestedSeq.current = plan.seq;
-      execute.mutate(plan.seq);
+      executePlan(plan.seq);
     }
-  }, [plan.canExecute, plan.seq, execute.mutate]);
+  }, [plan.canExecute, plan.seq, executePlan]);
 
   // A step that connects a credential-bearing provider collects its values through the secure
   // prompt into the sealed vault. The plan cannot be approved - by the operator or by autopilot -
@@ -524,7 +525,7 @@ export function PlanArtifact({
         plan={plan}
         applying={execute.isPending && !plan.executed}
         execError={execute.isError ? executeErrorMessage(execute.error) : null}
-        onRetry={() => execute.mutate(plan.seq)}
+        onRetry={() => executePlan(plan.seq)}
         retryDisabled={busy}
       />
 
