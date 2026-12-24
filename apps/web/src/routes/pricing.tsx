@@ -64,7 +64,7 @@ function PricingPage() {
     <div className="px-4 py-10 sm:px-6 md:px-10 md:py-14">
       <SectionLabel>Pricing</SectionLabel>
       <h1 className="mt-6 max-w-3xl text-3xl font-medium leading-tight tracking-tight md:text-5xl">
-        Every agent governed. Start free, scale to fully managed.
+        Every agent governed. Start free. Scale to a fully managed service.
       </h1>
 
       <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">

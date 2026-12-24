@@ -8,6 +8,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SectionLabel } from "@/components/SiteShell";
 import { ADAPTIVE_HIGHLIGHT, highlightCode } from "@/lib/codeHighlight";
+import { DEMO_URL } from "@/lib/siteLinks";
+import { useSiteMenu } from "@/lib/useSiteMenu";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -55,7 +57,7 @@ function ReadmeSection() {
   const tabs = ["Start", "Run"];
   const [active, setActive] = useState("Start");
   const [edition, setEdition] = useState<"oss" | "enterprise">("oss");
-  const [menuOpen, setMenuOpen] = useState(false);
+  const editions = useSiteMenu();
   const cmds: Record<string, string> = {
     Start: "caracal up",
     Run: "caracal run -- node worker.js",
@@ -95,7 +97,7 @@ function ReadmeSection() {
           </div>
           <div className="relative ml-auto pb-3 pl-4">
             <button
-              onClick={() => setMenuOpen((o) => !o)}
+              {...editions.triggerProps}
               className="flex items-center gap-1 text-xs font-medium tracking-wide whitespace-nowrap text-muted-foreground hover:text-foreground"
             >
               {edition === "oss" ? "Open Source" : "Enterprise"}
@@ -106,17 +108,20 @@ function ReadmeSection() {
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2.5"
-                className={`transition ${menuOpen ? "rotate-180" : ""}`}
+                className={`transition ${editions.open ? "rotate-180" : ""}`}
               >
                 <path d="m6 9 6 6 6-6" />
               </svg>
             </button>
-            {menuOpen && (
-              <div className="absolute right-0 top-full z-20 mt-2 w-48 overflow-hidden rounded-md border border-border bg-card shadow-lg">
+            {editions.open && (
+              <div
+                {...editions.panelProps}
+                className="absolute right-0 top-full z-20 mt-2 w-48 overflow-hidden rounded-md border border-border bg-card shadow-lg"
+              >
                 <button
                   onClick={() => {
                     setEdition("oss");
-                    setMenuOpen(false);
+                    editions.returnToTrigger();
                   }}
                   className="block w-full px-3 py-2 text-left text-xs font-medium text-foreground hover:bg-muted"
                 >
@@ -125,7 +130,7 @@ function ReadmeSection() {
                 <button
                   onClick={() => {
                     setEdition("enterprise");
-                    setMenuOpen(false);
+                    editions.returnToTrigger();
                   }}
                   className="flex w-full items-center justify-between px-3 py-2 text-left text-xs font-medium text-muted-foreground/50 hover:bg-muted"
                 >
@@ -952,7 +957,7 @@ function FooterCTA() {
       </h2>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <a
-          href="https://calendly.com/ryanmadhuwala/caracal"
+          href={DEMO_URL}
           target="_blank"
           rel="noreferrer noopener"
           className="rounded-md bg-foreground px-5 py-3 text-sm font-medium text-background hover:bg-foreground/90"

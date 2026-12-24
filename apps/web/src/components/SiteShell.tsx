@@ -6,6 +6,8 @@ This file provides the shared application navigation shell.
 */
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { DEMO_URL } from "@/lib/siteLinks";
+import { useSiteMenu } from "@/lib/useSiteMenu";
 
 type NavItem = {
   label: string;
@@ -16,6 +18,7 @@ type NavItem = {
 const NAV: NavItem[] = [
   { label: "README", to: "/" },
   { label: "ENTERPRISE", to: "/enterprise" },
+  { label: "PRICING", to: "/pricing" },
   { label: "RESOURCES", caret: true },
   { label: "DOCS", to: "/docs" },
 ];
@@ -26,20 +29,19 @@ const RESOURCES = [
 ];
 
 export function SiteShell({ children }: { children: ReactNode }) {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const mobile = useSiteMenu();
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="sticky top-0 z-40 flex items-center justify-between border-b border-border bg-background/90 px-4 py-3 backdrop-blur lg:hidden">
         <Link to="/" className="flex items-center gap-2">
-          <div className="grid h-7 w-7 place-items-center rounded-sm bg-foreground text-background font-bold text-sm">
-            H
-          </div>
+          <img src="/caracal_sq_light.png" alt="" className="size-7 dark:hidden" />
+          <img src="/caracal_sq.png" alt="" className="hidden size-7 dark:block" />
           <span className="font-mono text-sm font-semibold tracking-tight">Caracal</span>
         </Link>
         <button
           aria-label="Menu"
-          onClick={() => setMobileOpen((s) => !s)}
+          {...mobile.triggerProps}
           className="grid h-9 w-9 place-items-center rounded-md border border-border bg-card"
         >
           <svg
@@ -50,7 +52,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             stroke="currentColor"
             strokeWidth="2"
           >
-            {mobileOpen ? (
+            {mobile.open ? (
               <path d="M6 6l12 12M6 18L18 6" />
             ) : (
               <>
@@ -63,13 +65,16 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </button>
       </div>
 
-      {mobileOpen && (
-        <div className="lg:hidden border-b border-border bg-card px-4 py-4 space-y-1">
+      {mobile.open && (
+        <div
+          {...mobile.panelProps}
+          className="lg:hidden border-b border-border bg-card px-4 py-4 space-y-1"
+        >
           {NAV.filter((n) => n.to).map((n) => (
             <Link
               key={n.label}
               to={n.to!}
-              onClick={() => setMobileOpen(false)}
+              onClick={mobile.close}
               activeOptions={{ exact: n.to === "/" }}
               className="block rounded-md px-3 py-2 text-sm font-medium text-foreground hover:bg-surface data-[status=active]:bg-surface"
             >
@@ -84,7 +89,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
               <Link
                 key={r.label}
                 to={r.to}
-                onClick={() => setMobileOpen(false)}
+                onClick={mobile.close}
                 className="block rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-surface hover:text-foreground"
               >
                 {r.label}
@@ -94,14 +99,14 @@ export function SiteShell({ children }: { children: ReactNode }) {
           <div className="mt-2 grid grid-cols-2 gap-2">
             <Link
               to="/sign-in"
-              onClick={() => setMobileOpen(false)}
+              onClick={mobile.close}
               className="block rounded-md border border-border px-3 py-2 text-center text-sm font-medium text-foreground hover:bg-surface"
             >
-              Log in
+              Sign in
             </Link>
             <Link
               to="/sign-up"
-              onClick={() => setMobileOpen(false)}
+              onClick={mobile.close}
               className="block rounded-md bg-foreground px-3 py-2 text-center text-sm font-medium text-background"
             >
               Sign up
@@ -156,39 +161,44 @@ function LeftRail() {
             Get Started
           </a>
           <a
-            href="/pricing"
+            href={DEMO_URL}
+            target="_blank"
+            rel="noreferrer noopener"
             className="inline-flex items-center justify-center gap-1.5 rounded-md border border-border bg-card px-4 py-2.5 text-sm font-medium transition hover:bg-surface-2"
           >
-            <span className="text-muted-foreground">+</span>Request a demo
+            <span aria-hidden="true" className="text-muted-foreground">
+              +
+            </span>
+            Request a demo
           </a>
         </div>
 
-        <div className="space-y-3 pt-6 text-xs text-muted-foreground">
+        <div className="space-y-3 pt-6 text-xs text-foreground">
           <div className="flex flex-wrap gap-x-3 gap-y-1">
-            <Link to="/community" className="hover:text-foreground">
+            <Link to="/community" className="hover:underline">
               Community
             </Link>
             /
-            <Link to="/legal" className="hover:text-foreground">
+            <Link to="/legal" className="hover:underline">
               Legal
             </Link>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="-ml-2 flex items-center gap-1">
             <a
               href="https://x.com/caracalrun"
               aria-label="X / Twitter"
-              className="hover:text-foreground"
+              className="grid size-9 place-items-center rounded-md text-foreground hover:bg-card"
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M18.244 2H21l-6.52 7.45L22.5 22h-6.79l-4.77-6.24L5.2 22H2.44l7-8L1.5 2h6.96l4.31 5.71L18.24 2Zm-1.19 18.4h1.5L7.07 3.5H5.46l11.59 16.9Z" />
               </svg>
             </a>
             <a
               href="https://github.com/Garudex-Labs/caracal"
               aria-label="GitHub"
-              className="hover:text-foreground"
+              className="grid size-9 place-items-center rounded-md text-foreground hover:bg-card"
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 .5C5.73.5.75 5.48.75 11.75c0 4.96 3.22 9.16 7.69 10.65.56.1.77-.24.77-.54v-1.86c-3.13.68-3.79-1.51-3.79-1.51-.51-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.5-.28-5.13-1.25-5.13-5.57 0-1.23.44-2.24 1.16-3.03-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.16.9-.25 1.86-.37 2.82-.38.96.01 1.92.13 2.82.38 2.15-1.46 3.09-1.16 3.09-1.16.62 1.55.23 2.7.11 2.98.72.79 1.16 1.8 1.16 3.03 0 4.33-2.64 5.28-5.15 5.56.4.35.76 1.04.76 2.1v3.11c0 .3.21.65.78.54 4.46-1.49 7.68-5.69 7.68-10.65C23.25 5.48 18.27.5 12 .5Z" />
               </svg>
             </a>
@@ -220,7 +230,7 @@ function ThemeToggle() {
     <button
       onClick={toggle}
       aria-label="Toggle theme"
-      className="absolute bottom-4 right-4 z-20 grid h-9 w-9 place-items-center text-muted-foreground transition hover:text-foreground"
+      className="absolute bottom-8 right-8 z-20 grid size-9 place-items-center rounded-md text-foreground transition hover:bg-card"
     >
       {dark ? (
         <svg
@@ -277,7 +287,7 @@ function LicenseBanner() {
           <SettingsFilled />
         </span>
         <a
-          href="/docs"
+          href="https://github.com/Garudex-Labs/caracal/blob/main/LICENSE"
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
           className="relative flex h-8.75 items-center gap-1 rounded-md border border-border bg-card pl-2.5 pr-2 text-sm shadow-sm transition hover:border-accent-purple/50 hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -319,7 +329,7 @@ function SettingsFilled() {
 
 function TopTabs() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const resources = useSiteMenu();
 
   const isActive = (to?: string) => {
     if (!to) return false;
@@ -328,17 +338,21 @@ function TopTabs() {
   };
 
   return (
-    <div className="sticky top-0 z-30 hidden lg:grid grid-cols-6 border-b border-border bg-background/85 backdrop-blur">
+    <div className="sticky top-0 z-30 hidden lg:grid grid-flow-col auto-cols-[minmax(max-content,1fr)] whitespace-nowrap border-b border-border bg-background/85 text-[11px] font-medium tracking-wider xl:tracking-[0.14em] backdrop-blur">
       {NAV.map((n) => {
         const active = isActive(n.to);
         const content = (
           <>
             {n.label}
-            {n.caret && <span className="text-muted-foreground">▾</span>}
+            {n.caret && (
+              <span aria-hidden="true" className="text-muted-foreground">
+                ▾
+              </span>
+            )}
             {active && <span className="absolute inset-x-3 -bottom-px h-px bg-foreground" />}
           </>
         );
-        const classes = `relative flex items-center justify-center gap-1 border-r border-border px-2 py-4 text-[11px] font-medium tracking-[0.14em] transition ${
+        const classes = `relative flex items-center justify-center gap-1 border-r border-border px-1.5 py-4 transition ${
           active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
         }`;
         if (n.to && !n.caret) {
@@ -353,16 +367,24 @@ function TopTabs() {
           <div
             key={n.label}
             className="relative"
-            onMouseEnter={() => setOpenMenu(n.label)}
-            onMouseLeave={() => setOpenMenu(null)}
+            onPointerEnter={(event) => {
+              if (event.pointerType === "mouse") resources.preview();
+            }}
+            onPointerLeave={resources.endPreview}
           >
-            <button className={classes + " w-full"}>{content}</button>
-            {openMenu === n.label && (
-              <div className="absolute left-0 right-0 top-full border border-t-0 border-border bg-card shadow-sm">
+            <button {...resources.triggerProps} className={classes + " w-full"}>
+              {content}
+            </button>
+            {resources.open && (
+              <div
+                {...resources.panelProps}
+                className="absolute left-0 right-0 top-full min-w-32 border border-t-0 border-border bg-card shadow-sm tracking-normal"
+              >
                 {items.map((it) => (
                   <Link
                     key={it.label}
                     to={it.to}
+                    onClick={resources.close}
                     className="block px-4 py-2.5 text-xs text-muted-foreground hover:bg-surface hover:text-foreground"
                   >
                     {it.label}
@@ -375,13 +397,13 @@ function TopTabs() {
       })}
       <Link
         to="/sign-in"
-        className="flex items-center justify-center gap-1 border-r border-border px-2 py-4 text-[11px] font-medium tracking-[0.14em] text-muted-foreground transition hover:text-foreground"
+        className="flex items-center justify-center border-r border-border px-1.5 py-4 text-muted-foreground transition hover:text-foreground"
       >
-        SIGN IN
+        Sign in
       </Link>
       <Link
         to="/sign-up"
-        className="flex items-center justify-center gap-1 bg-foreground px-4 py-4 text-[11px] font-medium tracking-[0.14em] text-background hover:bg-foreground/90"
+        className="flex items-center justify-center gap-1 bg-foreground px-1.5 py-4 text-background hover:bg-foreground/90"
       >
         Sign up <span>↗</span>
       </Link>
