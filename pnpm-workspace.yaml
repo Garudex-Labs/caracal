@@ -28,8 +28,8 @@ overrides:
   '@fastify/static': 10.1.2
   devalue: 5.9.3
   qs: 6.16.1
-  vite: 8.3.6
-  dompurify: 3.4.17
+  vite: 8.3.7
+  dompurify: 3.5.2
   esbuild: 0.28.1
   js-yaml: 4.3.2
   http-cache-semantics: 4.3.0
@@ -39,7 +39,9 @@ overrides:
   read-yaml-file: ^2.1.0
   # Security fixes outside upstream transitive ranges; remove when parents adopt them.
   katex: 0.18.2
-  'minimatch@>=7 <11': 11.0.5
-  'glob@>=9 <14.0.2': 14.0.2
+  'minimatch@>=7 <11.0.22': 11.0.22
+  'glob@>=9 <14.0.6': 14.0.6
+  'svgo@4>css-select': 7.0.0
+  'svgo@4>css-what': 8.1.0
   # OTel SDK 2.x requires API <1.10; keep the stable API compatible with it.
   '@opentelemetry/api': 1.9.1

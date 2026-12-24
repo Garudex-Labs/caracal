@@ -197,7 +197,7 @@ function PostureCell({
 
 /* ----------------------------- activity feed ----------------------------- */
 
-function ActivityFeed({ events }: { events: OverviewEvent[] }) {
+export function ActivityFeed({ events }: { events: OverviewEvent[] }) {
   return (
     <section className="flex h-[420px] flex-col">
       <header className="flex items-center justify-between gap-3 border-b border-border px-5 py-3.5">
@@ -234,7 +234,7 @@ function ActivityFeed({ events }: { events: OverviewEvent[] }) {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <span className="truncate text-sm font-medium text-foreground">
-                          {auditEventLabel(event.event_type)}
+                          {auditEventLabel(event.event_type, event.decision)}
                         </span>
                         {event.decision ? (
                           <Badge tone={auditDecisionTone(event.decision)}>{event.decision}</Badge>
