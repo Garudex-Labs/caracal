@@ -152,7 +152,7 @@ export function PolicySetComposer({
           <>
             <Field
               label="Name"
-              placeholder="production-authz"
+              placeholder="PiperNet baseline"
               value={name}
               onChange={(e) => setName(e.target.value)}
               autoFocus

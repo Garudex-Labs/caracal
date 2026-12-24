@@ -119,7 +119,7 @@ export function IconButton({
 }
 
 const fieldBase =
-  "w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-ring focus:ring-2 focus:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-50";
 
 // A field label with an optional info tooltip, so every form control can carry consistent
 // inline help on its fields.
@@ -175,7 +175,7 @@ export function Field({
           <input
             id={id}
             className={cx(
-              "h-full min-w-0 flex-1 bg-transparent px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground/70 disabled:cursor-not-allowed",
+              "h-full min-w-0 flex-1 bg-transparent px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed",
               className,
             )}
             {...props}
@@ -408,9 +408,33 @@ export function Badge({
   );
 }
 
+export function CountBadge({
+  children,
+  tone,
+  className,
+}: {
+  children: ReactNode;
+  tone: "warning" | "danger";
+  className?: string;
+}) {
+  return (
+    <span
+      className={cx(
+        "grid min-h-5 min-w-5 shrink-0 place-items-center rounded-full px-1 text-xs font-semibold leading-none",
+        tone === "warning"
+          ? "bg-amber-500 text-black"
+          : "bg-destructive text-destructive-foreground",
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
 export function LockBadge() {
   return (
-    <span className="inline-flex items-center gap-1 rounded-[5px] border border-border bg-muted px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+    <span className="inline-flex items-center gap-1 rounded-[5px] border border-border bg-muted px-1.5 py-0.5 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
       <svg
         width="10"
         height="10"

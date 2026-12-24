@@ -85,7 +85,7 @@ export function InfoHint({ label, className }: { label: string; className?: stri
         onBlur={() => setOpen(false)}
         onClick={(event) => event.preventDefault()}
         className={cx(
-          "inline-flex flex-shrink-0 cursor-help items-center text-muted-foreground/70 outline-none transition-colors hover:text-foreground focus-visible:text-foreground",
+          "inline-flex size-6 flex-shrink-0 cursor-help items-center justify-center rounded text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors hover:text-foreground focus-visible:text-foreground",
           className,
         )}
       >

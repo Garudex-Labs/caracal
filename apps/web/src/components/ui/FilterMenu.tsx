@@ -157,7 +157,7 @@ export function FilterMenu({
         <FunnelIcon />
         {label}
         {activeCount > 0 ? (
-          <span className="grid h-4 min-w-4 place-items-center rounded-full bg-foreground px-1 text-[10px] font-semibold text-background">
+          <span className="grid h-5 min-w-5 place-items-center rounded-full bg-foreground px-1 text-xs font-semibold text-background">
             {activeCount}
           </span>
         ) : null}
@@ -179,7 +179,7 @@ export function FilterMenu({
                   type="button"
                   onClick={reset}
                   disabled={activeCount === 0}
-                  className="text-[11px] font-medium text-muted-foreground outline-none transition-colors hover:text-foreground disabled:opacity-40"
+                  className="min-h-6 text-xs font-medium text-muted-foreground outline-none transition-colors hover:text-foreground disabled:opacity-40"
                 >
                   Reset
                 </button>
@@ -192,7 +192,7 @@ export function FilterMenu({
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Search options…"
-                  className="h-8 w-full rounded-md border border-input bg-background px-2.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/70 focus:border-ring focus:ring-2 focus:ring-ring/25"
+                  className="h-8 w-full rounded-md border border-input bg-background px-2.5 text-xs text-foreground outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/25"
                 />
               </div>
 
@@ -205,7 +205,7 @@ export function FilterMenu({
                       key={group.id}
                       className={cx(index > 0 && "mt-1.5 border-t border-border pt-1.5")}
                     >
-                      <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                      <div className="px-2 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                         {group.label}
                       </div>
                       {group.options.map((option) => {
@@ -227,7 +227,7 @@ export function FilterMenu({
                             </span>
                             <span className="min-w-0 flex-1 truncate">{option.label}</span>
                             {option.count !== undefined ? (
-                              <span className="flex-shrink-0 font-mono text-[10px] text-muted-foreground">
+                              <span className="flex-shrink-0 font-mono text-xs text-muted-foreground">
                                 {option.count}
                               </span>
                             ) : null}
