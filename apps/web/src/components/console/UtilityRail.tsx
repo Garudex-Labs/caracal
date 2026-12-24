@@ -2,11 +2,11 @@
 Copyright (C) 2026 Garudex Labs.  All Rights Reserved.
 Caracal, a product of Garudex Labs
 
-This file renders the right-edge utility rail: Contact us, Customize, and Sponsor us actions.
+This file renders the Console utilities in a desktop rail or phone toolbar.
 */
 import { navTarget } from "@/platform/nav/appLink";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { cx } from "@/lib/cx";
 import { useSystemZoneView } from "@/platform/api/hooks";
@@ -20,42 +20,21 @@ const CAL_LINK = "https://calendly.com/ryanmadhuwala/caracal";
 const SPONSOR_LINK = "https://github.com/sponsors/RAWx18";
 const ISSUE_LINK = "https://github.com/Garudex-Labs/caracal/issues/new/choose";
 
-type OpenPanel = "contact" | "customize" | null;
-
-export function UtilityRail({ className }: { className?: string }) {
-  const [open, setOpen] = useState<OpenPanel>(null);
-  const rootRef = useRef<HTMLDivElement>(null);
+export function UtilityRail() {
   const theme = useTheme();
+  const themeLabel = theme === "dark" ? "Light mode" : "Dark mode";
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const systemView = useSystemZoneView();
 
-  useEffect(() => {
-    if (!open) return;
-    function onPointerDown(e: PointerEvent) {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(null);
-    }
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(null);
-    }
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
   return (
     <aside
-      ref={rootRef}
-      className={cx(
-        "hidden w-12 flex-shrink-0 flex-col items-center border-l border-border md:flex",
-        className,
-      )}
+      aria-label="Console tools"
+      className="relative flex shrink-0 items-center justify-around border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:w-12 md:flex-col md:justify-start md:border-l md:border-t-0 md:pb-0"
     >
-      <div className="flex h-14 w-full flex-shrink-0 items-center justify-center border-b border-border">
+      <div className="contents md:flex md:h-14 md:w-full md:shrink-0 md:items-center md:justify-center md:border-b md:border-border">
         <RailButton
-          label={theme === "dark" ? "Light mode" : "Dark mode"}
+          label={themeLabel}
+          mobileLabel={themeLabel}
           onClick={toggleTheme}
           icon={
             theme === "dark" ? (
@@ -70,12 +49,11 @@ export function UtilityRail({ className }: { className?: string }) {
         />
       </div>
 
-      <div className="flex flex-col items-center gap-1.5 py-3">
+      <div className="contents md:flex md:flex-col md:items-center md:gap-1.5 md:py-3">
         <RailButton
           label="Customize"
-          active={open === "customize"}
-          onClick={() => setOpen((v) => (v === "customize" ? null : "customize"))}
-          panel={open === "customize" ? <CustomizePanel /> : null}
+          mobileLabel="Customize"
+          panel={<CustomizePanel />}
           icon={
             <>
               <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3" />
@@ -87,6 +65,7 @@ export function UtilityRail({ className }: { className?: string }) {
         {isHideLockedPath("/app/ai", systemView) ? null : (
           <RailButton
             label="Caracal Operator"
+            mobileLabel="Operator"
             to={navTarget("/app/ai")}
             active={/\/app\/ai(?:\/|$)/.test(pathname)}
             icon={
@@ -99,12 +78,11 @@ export function UtilityRail({ className }: { className?: string }) {
         )}
       </div>
 
-      <div className="mt-auto flex flex-col items-center gap-1.5 border-t border-border py-3">
+      <div className="contents md:mt-auto md:flex md:flex-col md:items-center md:gap-1.5 md:border-t md:border-border md:py-3">
         <RailButton
           label="Contact us"
-          active={open === "contact"}
-          onClick={() => setOpen((v) => (v === "contact" ? null : "contact"))}
-          panel={open === "contact" ? <ContactPanel /> : null}
+          mobileLabel="Contact"
+          panel={<ContactPanel />}
           icon={
             <>
               <path d="M3 8.5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
@@ -140,6 +118,7 @@ export function UtilityRail({ className }: { className?: string }) {
 
 function RailButton({
   label,
+  mobileLabel,
   icon,
   active,
   onClick,
@@ -148,6 +127,7 @@ function RailButton({
   panel,
 }: {
   label: string;
+  mobileLabel?: string;
   icon: ReactNode;
   active?: boolean;
   onClick?: () => void;
@@ -155,28 +135,60 @@ function RailButton({
   to?: string;
   panel?: ReactNode;
 }) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function dismissOutside(event: Event) {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", dismissOutside);
+    document.addEventListener("focusin", dismissOutside);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", dismissOutside);
+      document.removeEventListener("focusin", dismissOutside);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   const content = (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {icon}
-    </svg>
+    <>
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {icon}
+      </svg>
+      {mobileLabel ? (
+        <span className="text-[11px] font-medium md:hidden">{mobileLabel}</span>
+      ) : null}
+    </>
   );
 
   const className = cx(
-    "group relative grid h-9 w-9 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
-    active && "bg-accent text-foreground",
+    "group relative h-14 w-[24vw] flex-col items-center justify-center gap-1 rounded-md md:grid md:h-9 md:w-9 md:place-items-center text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
+    mobileLabel ? "flex" : "hidden",
+    (active || open) && "bg-accent text-foreground",
   );
 
   const floatingLabel = (
-    <span className="pointer-events-none absolute right-full top-1/2 z-50 mr-2 -translate-y-1/2 flex items-center gap-1.5 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium text-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
+    <span className="pointer-events-none absolute right-full top-1/2 z-50 mr-2 -translate-y-1/2 hidden md:flex items-center gap-1.5 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium text-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
       {label}
     </span>
   );
@@ -200,20 +212,26 @@ function RailButton({
   }
 
   return (
-    <button onClick={onClick} aria-label={label} className={className}>
-      {content}
-      {!active ? floatingLabel : null}
-      {panel}
-    </button>
+    <div ref={rootRef} className="md:relative">
+      <button
+        ref={triggerRef}
+        onClick={panel ? () => setOpen((value) => !value) : onClick}
+        aria-label={label}
+        aria-expanded={panel ? open : undefined}
+        aria-controls={open ? panelId : undefined}
+        className={className}
+      >
+        {content}
+        {!open ? floatingLabel : null}
+      </button>
+      {open ? <div id={panelId}>{panel}</div> : null}
+    </div>
   );
 }
 
 function ContactPanel() {
   return (
-    <div
-      onClick={(e) => e.stopPropagation()}
-      className="absolute bottom-0 right-full z-40 mr-2 w-80 max-w-[calc(100vw-5rem)] cursor-default overflow-hidden rounded-xl border border-border bg-popover text-left shadow-xl"
-    >
+    <div className="absolute bottom-full right-2 z-40 mb-2 max-h-[calc(100dvh-8rem)] w-80 max-w-[calc(100vw-1rem)] overflow-y-auto md:bottom-0 md:right-full md:mb-0 md:mr-2 rounded-xl border border-border bg-popover text-left shadow-xl">
       <div className="border-b border-border px-4 py-3">
         <p className="text-sm font-semibold text-foreground">Talk to sales</p>
         <p className="mt-0.5 text-xs text-muted-foreground">
@@ -244,10 +262,7 @@ function CustomizePanel() {
   })).filter((group) => group.items.length > 0);
 
   return (
-    <div
-      onClick={(e) => e.stopPropagation()}
-      className="absolute right-full top-0 z-40 mr-2 w-72 cursor-default overflow-hidden rounded-xl border border-border bg-popover text-left shadow-xl"
-    >
+    <div className="absolute bottom-full left-2 z-40 mb-2 flex max-h-[calc(100dvh-8rem)] w-72 max-w-[calc(100vw-1rem)] flex-col md:bottom-auto md:left-auto md:right-full md:top-0 md:mb-0 md:mr-2 rounded-xl border border-border bg-popover text-left shadow-xl">
       <div className="border-b border-border px-3 py-2.5">
         <p className="text-sm font-semibold text-foreground">Customize sidebar</p>
         <p className="mt-0.5 text-xs text-muted-foreground">Choose which pages appear.</p>
