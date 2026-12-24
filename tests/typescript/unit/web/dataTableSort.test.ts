@@ -38,31 +38,29 @@ function count(html: string, needle: RegExp): number {
 }
 
 describe('DataTable sort accessibility', () => {
-  it('marks the active ascending column aria-sort=ascending and other sortable columns none', () => {
+  it('marks only the active ascending column', () => {
     const html = render({ column: 'name', direction: 'asc' })
     expect(count(html, /aria-sort="ascending"/g)).toBe(1)
-    expect(count(html, /aria-sort="none"/g)).toBe(1)
+    expect(count(html, /aria-sort=/g)).toBe(1)
     expect(html).not.toContain('aria-sort="descending"')
   })
 
   it('marks the active descending column aria-sort=descending', () => {
     const html = render({ column: 'name', direction: 'desc' })
     expect(count(html, /aria-sort="descending"/g)).toBe(1)
-    expect(count(html, /aria-sort="none"/g)).toBe(1)
+    expect(count(html, /aria-sort=/g)).toBe(1)
     expect(html).not.toContain('aria-sort="ascending"')
   })
 
-  it('marks every sortable column aria-sort=none when nothing is sorted', () => {
-    const html = render()
-    expect(count(html, /aria-sort="none"/g)).toBe(2)
-    expect(html).not.toContain('aria-sort="ascending"')
-    expect(html).not.toContain('aria-sort="descending"')
+  it('omits aria-sort when nothing is sorted or a plain header is selected', () => {
+    expect(render()).not.toContain('aria-sort=')
+    expect(render({ column: 'plain', direction: 'asc' })).not.toContain('aria-sort=')
   })
 
-  it('only sortable columns carry aria-sort', () => {
-    // Two sortable columns, one plain: exactly two aria-sort attributes render.
-    const html = render({ column: 'name', direction: 'asc' })
-    expect(count(html, /aria-sort=/g)).toBe(2)
+  it('points the active chevron down only for descending order', () => {
+    expect(render({ column: 'name', direction: 'desc' })).toContain('rotate-180')
+    expect(render({ column: 'name', direction: 'asc' })).not.toContain('rotate-180')
+    expect(render()).not.toContain('rotate-180')
   })
 
   it('gives each sort button a descriptive aria-label and no label on plain headers', () => {

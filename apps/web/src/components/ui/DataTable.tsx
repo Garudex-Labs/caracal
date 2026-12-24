@@ -4,7 +4,7 @@ Caracal, a product of Garudex Labs
 
 This file provides the sortable, loading-aware data table for the Console UI.
 */
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 import { cx } from "@/lib/cx";
 import { Skeleton } from "./Primitives";
@@ -29,30 +29,34 @@ export interface SortState {
   direction: SortDirection;
 }
 
-function SortGlyph({ active, direction }: { active: boolean; direction: SortDirection }) {
+function SortGlyph({ direction }: { direction?: SortDirection }) {
   return (
-    <span
+    <svg
       aria-hidden="true"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
       className={cx(
-        "inline-flex flex-col leading-none",
-        active ? "text-foreground" : "text-muted-foreground/40",
+        direction ? "text-foreground" : "text-muted-foreground",
+        direction === "desc" && "rotate-180",
       )}
     >
-      <svg
-        width="8"
-        height="8"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3"
-        className={cx(
-          active && direction === "asc" ? "text-foreground" : "text-muted-foreground/40",
-        )}
-      >
-        <path d="m6 15 6-6 6 6" />
-      </svg>
-    </span>
+      <path d={direction ? "m5 16 7-7 7 7" : "m7 9 5-5 5 5m-10 6 5 5 5-5"} />
+    </svg>
   );
+}
+
+// Leave nested controls and clicks bubbling through React portals to their own handlers.
+function isRowClick({ target, currentTarget, defaultPrevented }: MouseEvent<HTMLTableRowElement>) {
+  if (defaultPrevented || !(target instanceof Element) || !currentTarget.contains(target))
+    return false;
+  const control = target.closest(
+    'button, a, input, select, textarea, label, [role="button"], [role="link"], [contenteditable], [tabindex]',
+  );
+  return !control || !currentTarget.contains(control);
 }
 
 export function DataTable<T>({
@@ -65,6 +69,7 @@ export function DataTable<T>({
   onSortChange,
   empty,
   onRowClick,
+  rowLabel = rowKey,
 }: {
   columns: Column<T>[];
   rows: T[];
@@ -75,16 +80,16 @@ export function DataTable<T>({
   onSortChange?: (column: string) => void;
   empty?: ReactNode;
   onRowClick?: (row: T) => void;
+  rowLabel?: (row: T) => string;
 }) {
-  // The box stays a consistent height regardless of the selected page size: it reserves
-  // space for a capped number of rows and scrolls vertically when more are shown, so picking
-  // "50" scrolls within the same frame instead of stretching the page to 50 rows tall.
+  // Reserve space for loading and short pages. Only cap larger pages: two-line
+  // identities and wrapped badges can make eight real rows taller than the estimate.
   const HEAD_H = 45;
   const ROW_H = 49;
   const VISIBLE_ROWS = 8;
   const reservedRows = Math.min(Math.max(skeletonRows, 1), VISIBLE_ROWS);
   const minHeight = HEAD_H + reservedRows * ROW_H;
-  const maxBodyHeight = VISIBLE_ROWS * ROW_H;
+  const maxHeight = rows.length > VISIBLE_ROWS ? HEAD_H + VISIBLE_ROWS * ROW_H : undefined;
   const skeletonCount = Math.min(skeletonRows, VISIBLE_ROWS);
 
   const showEmpty = !loading && rows.length === 0 && Boolean(empty);
@@ -97,29 +102,28 @@ export function DataTable<T>({
       {showEmpty ? (
         empty
       ) : (
-        <div className="scrollbar-thin overflow-auto" style={{ maxHeight: HEAD_H + maxBodyHeight }}>
+        <div className="scrollbar-thin relative overflow-auto" style={{ maxHeight }}>
           <table className="w-full min-w-full text-sm">
             <thead className="sticky top-0 z-10">
               <tr className="bg-muted text-left">
                 {columns.map((col) => {
-                  const active = sort?.column === col.id;
-                  const ariaSort =
-                    col.sortable && onSortChange
-                      ? active
-                        ? sort?.direction === "desc"
-                          ? "descending"
-                          : "ascending"
-                        : "none"
+                  const direction =
+                    col.sortable && onSortChange && sort?.column === col.id
+                      ? sort.direction
                       : undefined;
                   return (
                     <th
                       key={col.id}
-                      aria-sort={ariaSort}
+                      scope="col"
+                      aria-sort={
+                        direction === "desc" ? "descending" : direction ? "ascending" : undefined
+                      }
                       style={col.width ? { width: col.width } : undefined}
                       className={cx(
-                        "border-b border-border px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground whitespace-nowrap",
+                        "border-b border-border px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground whitespace-nowrap",
                         col.align === "right" && "text-right",
-                        col.truncate && "max-w-0",
+                        // Keep labels intrinsic and reserve room for the leading identity and its badges.
+                        col.truncate && "min-w-32 first:min-w-64",
                       )}
                     >
                       {col.sortable && onSortChange ? (
@@ -128,15 +132,12 @@ export function DataTable<T>({
                           onClick={() => onSortChange(col.id)}
                           aria-label={`Sort by ${col.header}`}
                           className={cx(
-                            "inline-flex items-center gap-1 outline-none transition-colors hover:text-foreground",
+                            "inline-flex items-center gap-1 uppercase transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
                             col.align === "right" && "flex-row-reverse",
                           )}
                         >
                           {col.header}
-                          <SortGlyph
-                            active={Boolean(active)}
-                            direction={sort?.direction ?? "asc"}
-                          />
+                          <SortGlyph direction={direction} />
                         </button>
                       ) : (
                         col.header
@@ -151,7 +152,7 @@ export function DataTable<T>({
                 ? Array.from({ length: skeletonCount }).map((_, rowIndex) => (
                     <tr key={`skeleton-${rowIndex}`}>
                       {columns.map((col) => (
-                        <td key={col.id} className={cx("px-4 py-3", col.truncate && "max-w-0")}>
+                        <td key={col.id} className={cx("px-3 py-3", col.truncate && "max-w-0")}>
                           <Skeleton className="h-4 w-28" />
                         </td>
                       ))}
@@ -160,34 +161,36 @@ export function DataTable<T>({
                 : rows.map((row) => (
                     <tr
                       key={rowKey(row)}
-                      onClick={onRowClick ? () => onRowClick(row) : undefined}
-                      onKeyDown={
+                      onClick={
                         onRowClick
                           ? (event) => {
-                              if (event.key === "Enter" || event.key === " ") {
-                                event.preventDefault();
-                                onRowClick(row);
-                              }
+                              if (isRowClick(event)) onRowClick(row);
                             }
                           : undefined
                       }
-                      tabIndex={onRowClick ? 0 : undefined}
-                      role={onRowClick ? "button" : undefined}
                       className={cx(
-                        "transition-colors outline-none",
+                        "transition-colors",
                         onRowClick &&
-                          "cursor-pointer hover:bg-accent/50 focus-visible:bg-accent/50 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring",
+                          "cursor-pointer hover:bg-accent/50 has-[:focus-visible]:bg-accent/50 has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-ring",
                       )}
                     >
-                      {columns.map((col) => (
+                      {columns.map((col, index) => (
                         <td
                           key={col.id}
                           className={cx(
-                            "px-4 py-3 align-middle",
+                            "px-3 py-3 align-middle",
                             col.align === "right" && "text-right",
                             col.truncate && "max-w-0",
                           )}
                         >
+                          {index === 0 && onRowClick && (
+                            <button
+                              type="button"
+                              className="sr-only"
+                              aria-label={`View details for ${rowLabel(row)}`}
+                              onClick={() => onRowClick(row)}
+                            />
+                          )}
                           {col.cell(row)}
                         </td>
                       ))}

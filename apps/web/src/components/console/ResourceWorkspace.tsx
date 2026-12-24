@@ -256,8 +256,9 @@ export function ResourceWorkspace<T>({
         loading={loading}
         skeletonRows={pageSizeValue}
         sort={sort}
-        onSortChange={toggleSort}
+        onSortChange={sortValues ? toggleSort : undefined}
         onRowClick={detail ? (row) => setSelected(row) : undefined}
+        rowLabel={detail?.title}
         empty={
           <EmptyState
             bordered={false}
