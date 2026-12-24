@@ -101,7 +101,9 @@ export function ErrorState({ code }: { code: number }) {
           <div className="relative z-10">
             <div className="relative block overflow-hidden rotate-[4deg] bg-card shadow-2xl transition-transform duration-300 hover:rotate-0">
               <img
-                src="/security.png"
+                src="/security.webp"
+                width={960}
+                height={720}
                 alt="Caracal security"
                 className="h-56 w-80 select-none object-cover sm:h-72 sm:w-110"
               />
