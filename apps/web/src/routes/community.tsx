@@ -80,7 +80,7 @@ function CommunityPage() {
         <h2 className="text-xl font-semibold tracking-tight md:text-2xl">Community guidelines</h2>
         <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
           <li>· Be kind. Assume good intent.</li>
-          <li>· Search before asking, chances are someone hit the same bug.</li>
+          <li>· Search before asking. Someone may have reported the same bug.</li>
           <li>· Share minimal reproductions when reporting issues.</li>
           <li>· Credit contributors. Caracal wouldn't exist without them.</li>
         </ul>

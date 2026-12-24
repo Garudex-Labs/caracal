@@ -6,8 +6,7 @@ This file defines the enterprise route.
 */
 import { createFileRoute } from "@tanstack/react-router";
 import { SectionLabel } from "@/components/SiteShell";
-
-const CAL_LINK = "https://calendly.com/ryanmadhuwala/caracal";
+import { DEMO_URL } from "@/lib/siteLinks";
 
 export const Route = createFileRoute("/enterprise")({
   head: () => ({
@@ -54,7 +53,7 @@ function ComparisonTable() {
       "Native tenant, organization, and workspace lifecycle",
     ],
     ["Single sign-on (SSO)", "Not included", "SAML and OIDC SSO with SCIM provisioning"],
-    ["Teams RBAC", "Not included", "team, and role management"],
+    ["Teams RBAC", "Not included", "Team and role management"],
     [
       "Gateway and services",
       "You deploy and operate every service",
@@ -102,7 +101,7 @@ function BookACall() {
         Schedule time with our team to walk through SSO, multi-tenancy, and managed services.
       </p>
       <a
-        href={CAL_LINK}
+        href={DEMO_URL}
         target="_blank"
         rel="noreferrer noopener"
         className="mt-6 inline-flex rounded-md bg-foreground px-5 py-3 text-sm font-medium text-background hover:bg-foreground/90"

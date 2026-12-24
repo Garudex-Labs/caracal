@@ -18,7 +18,7 @@ export const Route = createFileRoute("/docs")({
       { property: "og:title", content: "Caracal Documentation" },
       {
         property: "og:description",
-        content: "Open the core Caracal docs or enterprise implementation guides.",
+        content: "Read the core Caracal docs or review readiness for open-source adoption.",
       },
     ],
   }),
@@ -37,15 +37,13 @@ const DOCS = [
       "SDKs and connectors",
       "Self-host operations",
     ],
-    command: "docs.caracal.run",
   },
   {
-    label: "Enterprise Docs",
-    title: "Caracal Enterprise",
-    href: "https://docs.caracal.run/enterprise",
+    label: "Open Source Review",
+    title: "Adoption readiness",
+    href: "https://docs.caracal.run/security/adoption-review/",
     eyebrow: "For teams",
-    items: ["SSO and SCIM", "Security architecture", "Governance", "Production operations"],
-    command: "docs.caracal.run/enterprise",
+    items: ["Prerequisites", "Review procedure", "Required evidence", "Decision rules"],
   },
 ];
 
@@ -70,6 +68,7 @@ function DocsPage() {
 
 function DocSection({ doc, index }: { doc: (typeof DOCS)[number]; index: number }) {
   const primary = index === 0;
+  const url = new URL(doc.href);
 
   return (
     <a
@@ -96,7 +95,7 @@ function DocSection({ doc, index }: { doc: (typeof DOCS)[number]; index: number 
             {doc.title}
           </h2>
 
-          <div className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 [&>*]:bg-background">
+          <div className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 [&>*]:bg-background">
             {doc.items.map((item) => (
               <div key={item} className="flex items-center gap-2 p-4 text-sm">
                 <span className="text-foreground">+</span>
@@ -114,9 +113,11 @@ function DocSection({ doc, index }: { doc: (typeof DOCS)[number]; index: number 
             <span className="ml-3 font-mono text-xs text-muted-foreground">open docs</span>
           </div>
           <div className="flex items-center justify-between gap-4 px-4 py-5 font-mono text-xs sm:text-sm">
-            <span className="truncate text-muted-foreground">
+            <span className="min-w-0 wrap-anywhere text-muted-foreground">
               <span className="text-accent-purple">https://</span>
-              {doc.command}
+              {url.host}
+              <wbr />
+              {url.pathname}
             </span>
             <span className="shrink-0 text-foreground">Open →</span>
           </div>
