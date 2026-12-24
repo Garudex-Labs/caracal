@@ -330,24 +330,24 @@ export function GuidedSetup() {
       />
 
       {!open && settled ? (
-        <div className="group fixed bottom-4 right-4 z-[55]">
+        <div className="flex items-center gap-1">
           <button
             onClick={() => setOpen(true)}
             aria-label="Open guided setup"
-            className="grid h-12 w-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg transition-all hover:shadow-xl"
+            className="relative grid h-9 w-9 place-items-center rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
           >
-            <PlayIcon className="h-6 w-6" />
+            <PlayIcon className="h-5 w-5" />
+            {buildDone > 0 && !buildComplete ? (
+              <span className="pointer-events-none absolute -right-0.5 -top-0.5 grid h-5 w-5 place-items-center rounded-full border-2 border-card bg-emerald-500 text-[10px] font-bold text-white">
+                {buildDone}
+              </span>
+            ) : null}
           </button>
-          {buildDone > 0 && !buildComplete ? (
-            <span className="pointer-events-none absolute -right-0.5 -top-0.5 grid h-5 w-5 place-items-center rounded-full border-2 border-card bg-emerald-500 text-[10px] font-bold text-white transition-opacity group-hover:opacity-0 group-focus-within:opacity-0">
-              {buildDone}
-            </span>
-          ) : null}
           <button
             onClick={() => guide.advance("done")}
             aria-label="Hide setup guide"
             title="Hide setup guide"
-            className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full border border-border bg-card text-muted-foreground opacity-0 shadow-sm outline-none transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/40 group-hover:opacity-100"
+            className="grid h-7 w-7 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
           >
             <CloseIcon className="h-3 w-3" />
           </button>

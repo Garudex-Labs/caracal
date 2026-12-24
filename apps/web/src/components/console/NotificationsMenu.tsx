@@ -114,7 +114,7 @@ export function NotificationsMenu() {
       </button>
 
       {open ? (
-        <div className="absolute right-0 z-40 mt-2 flex h-[28rem] w-80 flex-col overflow-hidden rounded-xl border border-border bg-popover shadow-lg">
+        <div className="absolute right-0 z-40 mt-2 flex h-[28rem] max-h-[calc(100dvh-4rem)] w-80 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-border bg-popover shadow-lg">
           <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
             <span className="text-sm font-semibold text-foreground">Notifications</span>
             {notifications.length > 0 ? (

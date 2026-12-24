@@ -338,7 +338,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                     <span className="flex-1 truncate">{command.label}</span>
                     {command.locked ? <LockBadge /> : null}
                     {command.hint && !command.locked ? (
-                      <span className="flex-shrink-0 font-mono text-[10px] text-muted-foreground">
+                      <span className="max-w-[40%] truncate font-mono text-[10px] text-muted-foreground">
                         {command.hint}
                       </span>
                     ) : null}

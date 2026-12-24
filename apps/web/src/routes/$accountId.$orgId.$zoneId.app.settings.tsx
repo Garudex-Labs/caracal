@@ -4,7 +4,7 @@ Caracal, a product of Garudex Labs
 
 This file defines the Settings layout route with grouped navigation over the /settings/{section} pages.
 */
-import { Link, Outlet, createFileRoute, useLocation } from "@tanstack/react-router";
+import { Link, Outlet, createFileRoute, useLocation, useNavigate } from "@tanstack/react-router";
 
 import { ModulePage } from "@/components/console/ModulePage";
 import { systemZoneViewPath, useConsoleVersion, useSystemZoneId } from "@/platform/api/hooks";
@@ -34,6 +34,7 @@ function LockGlyph({ className }: { className?: string }) {
 }
 
 function SettingsLayout() {
+  const navigate = useNavigate();
   const pathname = useLocation({ select: (location) => location.pathname });
   const segment = pathname.split("/settings/")[1]?.split("/")[0] ?? "";
   const current = settingsItem(segment);
@@ -51,8 +52,30 @@ function SettingsLayout() {
           : [{ label: "Settings" }]),
       ]}
     >
-      <div className="grid gap-10 xl:grid-cols-[250px_minmax(0,1fr)] xl:gap-0">
-        <aside className="xl:sticky xl:top-20 xl:self-start xl:pr-8">
+      <div className="grid min-w-0 gap-5 xl:grid-cols-[250px_minmax(0,1fr)] xl:gap-0">
+        <select
+          aria-label="Settings section"
+          className="w-full min-w-0 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground xl:hidden"
+          value={current?.id ?? ""}
+          onChange={(event) => navigate({ to: appLink(`/settings/${event.target.value}`) })}
+        >
+          {!current ? (
+            <option disabled value="">
+              Choose a section
+            </option>
+          ) : null}
+          {SETTINGS_GROUPS.map((group) => (
+            <optgroup key={group.id} label={group.label}>
+              {group.items.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label}
+                  {item.featureSlug ? " (locked)" : ""}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+        <aside className="hidden xl:block xl:sticky xl:top-20 xl:self-start xl:pr-8">
           <div className="flex flex-col gap-7">
             {SETTINGS_GROUPS.map((group) => (
               <div key={group.id}>
