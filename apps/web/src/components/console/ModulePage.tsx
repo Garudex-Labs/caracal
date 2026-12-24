@@ -31,11 +31,14 @@ export function ModulePage({
       ? breadcrumbs
       : [{ label: "Console", to: "/app" }, { label: title }];
 
+  const pageTitle = crumbs.at(-1)?.label ?? title;
+
   return (
     <div className={cx("animate-fade-in", fill && "flex min-h-0 flex-1 flex-col")}>
+      <title>{`${pageTitle} · Caracal`}</title>
       <div className={cx("mb-6 flex items-center justify-between gap-3", fill && "flex-shrink-0")}>
         <div className="flex min-w-0 items-center gap-2">
-          <Breadcrumbs items={crumbs} />
+          <Breadcrumbs items={crumbs} pageHeading />
           {titleAccessory}
         </div>
         <div className="flex flex-shrink-0 items-center gap-2">

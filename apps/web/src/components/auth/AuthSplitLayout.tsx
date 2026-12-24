@@ -24,6 +24,7 @@ export function AuthSplitLayout({
 }) {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
+      <title>{title}</title>
       <aside
         className="relative hidden flex-col justify-between overflow-hidden border-r border-border p-10 text-white lg:flex"
         style={{ backgroundColor: "#121016" }}

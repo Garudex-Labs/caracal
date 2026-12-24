@@ -180,7 +180,10 @@ function PostureCell({
   tone: Tone;
 }) {
   return (
-    <Link to={to} className="group block p-5 transition-colors hover:bg-surface">
+    <Link
+      to={to}
+      className="group row-span-3 grid grid-rows-subgrid gap-y-0 p-5 transition-colors hover:bg-surface"
+    >
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
           {label}

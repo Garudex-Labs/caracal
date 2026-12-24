@@ -18,9 +18,10 @@ export const Route = createFileRoute("/$accountId/$orgId/$zoneId/app/services/")
 function ServicesRoute() {
   return (
     <ZoneScopedPage
+      framed
       title="Services"
       description="Caracal surfaces beyond the web console and SDK."
-      breadcrumbs={[{ label: "Console", to: "/app" }, { label: "Services" }]}
+      breadcrumbs={[{ label: "Console", to: appLink() }, { label: "Services" }]}
     >
       {() => <ServicesPage />}
     </ZoneScopedPage>

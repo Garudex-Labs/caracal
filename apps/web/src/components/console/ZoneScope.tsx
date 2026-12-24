@@ -30,12 +30,15 @@ export function ZoneScopedPage({
   description,
   breadcrumbs,
   titleAccessory,
+  framed = false,
   children,
 }: {
   title: string;
   description: string;
   breadcrumbs: Crumb[];
   titleAccessory?: ReactNode;
+  // Use the same frame for loaded content when it does not render its own ModulePage.
+  framed?: boolean;
   children: (zone: Zone) => ReactNode;
 }) {
   const status = useConsoleStatus();
@@ -101,14 +104,16 @@ export function ZoneScopedPage({
   if (!activeZone) return frame(<LoadingBody />);
 
   const readOnly = isSystemZone(activeZone);
-  if (!readOnly) return <>{children(activeZone)}</>;
+  const content = children(activeZone);
+  const page = framed ? frame(content) : content;
+  if (!readOnly) return <>{page}</>;
 
   return (
     <ViewOnlyProvider
       readOnly
       reason="Caracal governs this internal system zone - it is shown read-only for transparency."
     >
-      {children(activeZone)}
+      {page}
     </ViewOnlyProvider>
   );
 }

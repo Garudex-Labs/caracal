@@ -119,6 +119,7 @@ export function OnboardingLayout({
 }) {
   return (
     <div className="grid h-dvh overflow-hidden lg:grid-cols-[340px_1fr] xl:grid-cols-[380px_1fr]">
+      <title>{`${title} · Caracal`}</title>
       <aside
         className="relative hidden flex-col overflow-hidden p-8 text-white lg:flex xl:p-10"
         style={{ backgroundColor: "#121016" }}
