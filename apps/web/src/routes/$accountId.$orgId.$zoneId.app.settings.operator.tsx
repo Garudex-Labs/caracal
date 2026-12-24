@@ -445,8 +445,8 @@ function EndpointField({ value, onChange }: { value: string; onChange: (value: s
         value={value}
         onChange={(event) => onChange(event.target.value)}
         onFocus={() => setOpen(true)}
-        placeholder="https://api.openai.com/v1"
-        className="h-9 w-full rounded-md border border-input bg-background px-3 font-mono text-sm text-foreground outline-none placeholder:text-muted-foreground/70 focus:border-ring focus:ring-2 focus:ring-ring/25"
+        placeholder="https://api.pipernet.example/v1"
+        className="h-9 w-full rounded-md border border-input bg-background px-3 font-mono text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/25"
       />
       {open ? (
         <div className="animate-pop-in absolute z-50 mt-1 max-h-64 w-full overflow-y-auto rounded-md border border-border bg-popover p-1 shadow-xl">
@@ -650,7 +650,7 @@ function ProviderFormModal({
             label="Label"
             value={label}
             onChange={(event) => changeLabel(event.target.value)}
-            placeholder="OpenAI production"
+            placeholder="PiperNet AI"
           />
           <Field
             label="Endpoint id"
@@ -660,7 +660,7 @@ function ProviderFormModal({
               setSlug(sanitizeSlug(event.target.value));
               setSlugEdited(true);
             }}
-            placeholder="openai"
+            placeholder="pipernetai"
             disabled={editing !== null}
             error={slugTaken ? "That id is already in use." : undefined}
           />
@@ -706,7 +706,7 @@ function ProviderFormModal({
                 }
               }}
               placeholder="e.g. gpt-5.5, then Enter"
-              className="h-9 w-full rounded-md border border-input bg-background px-3 font-mono text-xs text-foreground outline-none placeholder:text-muted-foreground/70 focus:border-ring focus:ring-2 focus:ring-ring/25"
+              className="h-9 w-full rounded-md border border-input bg-background px-3 font-mono text-xs text-foreground outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/25"
             />
             <Button
               variant="secondary"

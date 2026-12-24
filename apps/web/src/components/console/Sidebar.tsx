@@ -10,6 +10,7 @@ import { useState } from "react";
 
 import { NavIcon } from "@/components/console/NavIcon";
 import { ProfileMenu } from "@/components/console/ProfileMenu";
+import { CountBadge } from "@/components/ui/Primitives";
 import { cx } from "@/lib/cx";
 import { useActiveZone, useApprovalCounts, useSystemZoneView } from "@/platform/api/hooks";
 import { isHideLockedPath } from "@/platform/nav/hideLock";
@@ -86,9 +87,9 @@ function SidebarItem({
         <span className="relative flex-shrink-0">
           <NavIcon name={iconName} />
           {badgeText && collapsed ? (
-            <span className="absolute -right-1.5 -top-1.5 grid min-h-3.5 min-w-3.5 place-items-center rounded-full bg-amber-500 px-0.5 text-[9px] font-semibold leading-none text-white">
+            <CountBadge tone="warning" className="absolute -right-4 -top-3">
               {badgeText}
-            </span>
+            </CountBadge>
           ) : null}
           {locked && collapsed ? (
             <span className="absolute -right-1 -top-1 grid h-3 w-3 place-items-center rounded-full bg-background text-muted-foreground">
@@ -99,13 +100,9 @@ function SidebarItem({
         {!collapsed ? (
           <>
             <span className="flex-1 truncate">{label}</span>
-            {badgeText ? (
-              <span className="grid min-h-4 min-w-4 flex-shrink-0 place-items-center rounded-full bg-amber-500 px-1 text-[10px] font-semibold leading-none text-white">
-                {badgeText}
-              </span>
-            ) : null}
+            {badgeText ? <CountBadge tone="warning">{badgeText}</CountBadge> : null}
             {locked ? (
-              <LockGlyph className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground/70" />
+              <LockGlyph className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
             ) : null}
           </>
         ) : null}
@@ -182,7 +179,7 @@ export function Sidebar({
               <span className="font-mono text-sm font-semibold tracking-tight text-foreground">
                 Caracal
               </span>
-              <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+              <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
                 Community Edition
               </span>
             </span>
@@ -195,7 +192,7 @@ export function Sidebar({
           {groups.map((group) => (
             <div key={group.id}>
               {!collapsed ? (
-                <div className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                <div className="px-2.5 pb-1 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
                   {group.label}
                 </div>
               ) : (

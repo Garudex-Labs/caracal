@@ -38,7 +38,7 @@ export function CommandTrigger({ onOpen }: { onOpen: () => void }) {
         <path d="m20 20-3.2-3.2" />
       </svg>
       <span className="hidden w-40 text-left lg:inline">Search or jump to…</span>
-      <kbd className="hidden flex-shrink-0 rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] sm:block">
+      <kbd className="hidden flex-shrink-0 rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-xs sm:block">
         {mac ? "⌘K" : "Ctrl K"}
       </kbd>
     </button>

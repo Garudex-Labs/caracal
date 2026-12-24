@@ -8,6 +8,7 @@ import { appLink } from "@/platform/nav/appLink";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 
+import { CountBadge } from "@/components/ui/Primitives";
 import { cx } from "@/lib/cx";
 import {
   clearOperatorNotices,
@@ -40,12 +41,12 @@ export interface OperatorNoticeEvent {
 // amber. The archive box tints to the active severity while a label is shrinking into it.
 const SEVERITY_LABEL: Record<OperatorNoticeSeverity, string> = {
   error: "border-destructive/30 bg-destructive/10 text-destructive",
-  warning: "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-500",
+  warning: "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-400",
 };
 
 const SEVERITY_ACCENT: Record<OperatorNoticeSeverity, string> = {
   error: "text-destructive",
-  warning: "text-amber-600 dark:text-amber-500",
+  warning: "text-amber-800 dark:text-amber-400",
 };
 
 function ArchiveIcon({ className }: { className?: string }) {
@@ -208,12 +209,12 @@ export function OperatorErrorLog({ event }: { event: OperatorNoticeEvent | null 
           >
             <ArchiveIcon className="h-4 w-4" />
             {log.length > 0 ? (
-              <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground">
+              <CountBadge tone="danger" className="absolute -right-1 -top-1">
                 {log.length}
-              </span>
+              </CountBadge>
             ) : null}
           </button>
-          <span className="mt-0.5 text-[10px] leading-none text-muted-foreground">audit</span>
+          <span className="mt-0.5 text-xs leading-none text-muted-foreground">audit</span>
 
           {panelOpen ? (
             <div className="absolute left-0 top-12 z-40 w-72 rounded-lg border border-border bg-card p-2 shadow-xl">
@@ -223,7 +224,7 @@ export function OperatorErrorLog({ event }: { event: OperatorNoticeEvent | null 
                   onChange={(event) => setFilter(event.target.value)}
                   placeholder="Filter operator notices"
                   aria-label="Filter operator notices"
-                  className="h-8 min-w-0 flex-1 rounded-md border border-input bg-background px-2 text-xs text-foreground outline-none placeholder:text-muted-foreground/70 focus:border-ring focus:ring-2 focus:ring-ring/25"
+                  className="h-8 min-w-0 flex-1 rounded-md border border-input bg-background px-2 text-xs text-foreground outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/25"
                 />
                 <button
                   type="button"
@@ -254,13 +255,13 @@ export function OperatorErrorLog({ event }: { event: OperatorNoticeEvent | null 
                         <div className="flex items-center gap-1.5">
                           <span
                             className={cx(
-                              "rounded px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wide",
+                              "rounded px-1 py-0.5 text-xs font-semibold uppercase tracking-wide",
                               SEVERITY_LABEL[entry.severity],
                             )}
                           >
                             {entry.severity}
                           </span>
-                          <span className="text-[10px] font-mono text-muted-foreground">
+                          <span className="text-xs font-mono text-muted-foreground">
                             {timeLabel(entry.at)}
                           </span>
                         </div>
@@ -302,7 +303,7 @@ export function OperatorErrorLog({ event }: { event: OperatorNoticeEvent | null 
             type="button"
             onClick={() => setArchiving(true)}
             aria-label="Dismiss notice"
-            className="mt-px shrink-0 rounded-md p-0.5 opacity-70 outline-none transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current/40"
+            className="grid size-6 shrink-0 place-items-center rounded-md outline-none transition-colors hover:bg-background/50 focus-visible:ring-2 focus-visible:ring-current/40"
           >
             <CloseIcon className="h-3.5 w-3.5" />
           </button>

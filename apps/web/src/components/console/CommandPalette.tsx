@@ -307,7 +307,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             className="h-12 w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
             aria-label="Search commands"
           />
-          <kbd className="hidden flex-shrink-0 rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:block">
+          <kbd className="hidden flex-shrink-0 rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground sm:block">
             ESC
           </kbd>
         </div>
@@ -320,7 +320,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
           ) : (
             sections.map((section) => (
               <div key={section.label} className="mb-1.5 last:mb-0">
-                <div className="px-4 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                <div className="px-4 pb-1 pt-1.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
                   {section.label}
                 </div>
                 {section.items.map(({ command, index }) => (
@@ -338,7 +338,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                     <span className="flex-1 truncate">{command.label}</span>
                     {command.locked ? <LockBadge /> : null}
                     {command.hint && !command.locked ? (
-                      <span className="flex-shrink-0 font-mono text-[10px] text-muted-foreground">
+                      <span className="flex-shrink-0 font-mono text-xs text-muted-foreground">
                         {command.hint}
                       </span>
                     ) : null}
@@ -349,7 +349,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-2 text-[10px] text-muted-foreground">
+        <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-2 text-xs text-muted-foreground">
           <span className="flex items-center gap-3">
             <span className="flex items-center gap-1">
               <Key>↑</Key>
@@ -373,7 +373,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
 
 function Key({ children }: { children: ReactNode }) {
   return (
-    <kbd className="rounded border border-border bg-muted px-1 py-px font-mono text-[10px] text-muted-foreground">
+    <kbd className="rounded border border-border bg-muted px-1 py-px font-mono text-xs text-muted-foreground">
       {children}
     </kbd>
   );

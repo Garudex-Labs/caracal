@@ -6,6 +6,7 @@ This file renders the navbar notifications bell: a dropdown of stored Console no
 */
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { CountBadge } from "@/components/ui/Primitives";
 import { cx } from "@/lib/cx";
 import {
   clearNotifications,
@@ -107,9 +108,9 @@ export function NotificationsMenu() {
           <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
         </svg>
         {unread > 0 ? (
-          <span className="absolute right-1 top-1 grid min-h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] font-semibold leading-none text-destructive-foreground">
+          <CountBadge tone="danger" className="absolute -right-1 -top-1">
             {unread > 9 ? "9+" : unread}
-          </span>
+          </CountBadge>
         ) : null}
       </button>
 
@@ -158,14 +159,14 @@ export function NotificationsMenu() {
           {notifications.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center px-3 text-center">
               <p className="text-sm text-muted-foreground">You're all caught up</p>
-              <p className="mt-1 text-xs text-muted-foreground/70">
+              <p className="mt-1 text-xs text-muted-foreground">
                 Activity and alerts will appear here.
               </p>
             </div>
           ) : filtered.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center px-3 text-center">
               <p className="text-sm text-muted-foreground">No matches</p>
-              <p className="mt-1 text-xs text-muted-foreground/70">
+              <p className="mt-1 text-xs text-muted-foreground">
                 No notifications match &ldquo;{query}&rdquo;.
               </p>
             </div>
@@ -184,7 +185,7 @@ export function NotificationsMenu() {
                     {n.description ? (
                       <p className="mt-0.5 text-xs text-muted-foreground">{n.description}</p>
                     ) : null}
-                    <p className="mt-1 text-[10px] uppercase tracking-wide text-muted-foreground/70">
+                    <p className="mt-1 text-xs uppercase tracking-wide text-muted-foreground">
                       {relativeTime(n.ts)}
                     </p>
                   </div>

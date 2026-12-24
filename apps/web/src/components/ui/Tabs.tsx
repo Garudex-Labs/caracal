@@ -39,7 +39,7 @@ export function Tabs({
           >
             {tab.label}
             {typeof tab.count === "number" ? (
-              <span className="rounded-full bg-muted px-1.5 py-px text-[10px] font-semibold text-muted-foreground">
+              <span className="rounded-full bg-muted px-1.5 py-px text-xs font-semibold text-muted-foreground">
                 {tab.count}
               </span>
             ) : null}
@@ -97,7 +97,7 @@ export function SegmentedTabs({
             >
               {segment.label}
               {typeof segment.count === "number" ? (
-                <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
                   {segment.count}
                 </span>
               ) : null}
