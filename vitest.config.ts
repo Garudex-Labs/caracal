@@ -4,13 +4,15 @@
 // Vitest workspace resolver configuration for TypeScript package sources.
 
 import { fileURLToPath } from 'node:url'
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 
 const src = (path: string): string => fileURLToPath(new URL(path, import.meta.url))
 
 export default defineConfig({
   test: {
-    exclude: ['**/node_modules/**'],
+    // Package filters match substrings, including paths in temporary copies of the repository.
+    include: configDefaults.include.map((pattern) => `tests/typescript/${pattern}`),
+    exclude: [...configDefaults.exclude, '**/.tmp/**'],
     coverage: {
       provider: 'v8',
       // A ratchet, not a target: set just under the measured level so coverage cannot silently
