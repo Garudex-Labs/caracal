@@ -24,14 +24,24 @@ function usesMarketingShell(pathname: string): boolean {
 import { errorToStatus } from "../platform/errors/httpError";
 
 function NotFoundComponent() {
-  return <ErrorState code={404} />;
+  return (
+    <>
+      <title>Page not found · Caracal</title>
+      <ErrorState code={404} />
+    </>
+  );
 }
 
 function ErrorComponent({ error }: { error: unknown }) {
   console.error(error);
   const code = errorToStatus(error);
 
-  return <ErrorState code={code} />;
+  return (
+    <>
+      <title>{`Error ${code} · Caracal`}</title>
+      <ErrorState code={code} />
+    </>
+  );
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -39,7 +49,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Caracal" },
       {
         name: "description",
         content:

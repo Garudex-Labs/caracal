@@ -66,7 +66,7 @@ function CommunityPage() {
             className="group flex items-start justify-between gap-6 p-6 transition hover:bg-surface"
           >
             <div>
-              <h3 className="text-base font-semibold tracking-tight">{c.title}</h3>
+              <h2 className="text-base font-semibold tracking-tight">{c.title}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{c.desc}</p>
             </div>
             <span className="shrink-0 font-mono text-xs text-muted-foreground group-hover:text-foreground">

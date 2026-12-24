@@ -7,14 +7,14 @@ This file defines the Control API developer workspace: keys, scopes, authenticat
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
-import { ModulePage } from "@/components/console/ModulePage";
 import { CreatedBy } from "@/components/console/CreatedBy";
 import {
   DetailField,
   DetailGroup,
   Mono,
-  ResourceWorkspace,
+  ResourceTable,
 } from "@/components/console/ResourceWorkspace";
+import { NAME_AND_DATE_SORT } from "@/components/console/resourceSort";
 import { ZoneScopedPage } from "@/components/console/ZoneScope";
 import {
   Badge,
@@ -56,6 +56,7 @@ export const Route = createFileRoute("/$accountId/$orgId/$zoneId/app/services/co
 function ControlRoute() {
   return (
     <ZoneScopedPage
+      framed
       title="Control API"
       description="Programmatic, scoped automation of zone management."
       breadcrumbs={[
@@ -76,8 +77,9 @@ function ControlPage({ zoneId, zoneSlug }: { zoneId: string; zoneSlug: string })
   const keysQuery = useControlKeys(zoneId);
   const keys = useMemo(() => keysQuery.data ?? [], [keysQuery.data]);
 
-  const tabs = (
+  return (
     <Tabs
+      label="Control API"
       tabs={[
         { id: "keys", label: "Keys", count: keys.length },
         { id: "auth", label: "Authentication" },
@@ -86,52 +88,19 @@ function ControlPage({ zoneId, zoneSlug }: { zoneId: string; zoneSlug: string })
       ]}
       active={tab}
       onChange={(id) => setTab(id as TabId)}
-    />
-  );
-
-  if (tab === "keys") {
-    return (
-      <ControlKeysTab
-        zoneId={zoneId}
-        keys={keys}
-        loading={keysQuery.isLoading}
-        error={keysQuery.isError ? errorMessage(keysQuery.error) : null}
-        headerExtra={tabs}
-      />
-    );
-  }
-
-  if (tab === "reference") {
-    return <ReferenceTab zoneSlug={zoneSlug} headerExtra={tabs} />;
-  }
-
-  return (
-    <ResourceWorkspaceShell headerExtra={tabs}>
-      {tab === "auth" ? <AuthTab zoneId={zoneId} /> : <SettingsTab />}
-    </ResourceWorkspaceShell>
-  );
-}
-
-function ResourceWorkspaceShell({
-  headerExtra,
-  children,
-}: {
-  headerExtra: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <ModulePage
-      title="Control API"
-      description="Programmatic, scoped automation of zone management."
-      breadcrumbs={[
-        { label: "Console", to: "/app" },
-        { label: "Services", to: "/app/services" },
-        { label: "Control API" },
-      ]}
     >
-      <div className="mb-6">{headerExtra}</div>
-      {children}
-    </ModulePage>
+      {tab === "keys" && (
+        <ControlKeysTab
+          zoneId={zoneId}
+          keys={keys}
+          loading={keysQuery.isLoading}
+          error={keysQuery.isError ? errorMessage(keysQuery.error) : null}
+        />
+      )}
+      {tab === "reference" && <ReferenceTab zoneSlug={zoneSlug} />}
+      {tab === "auth" && <AuthTab zoneId={zoneId} />}
+      {tab === "settings" && <SettingsTab />}
+    </Tabs>
   );
 }
 
@@ -142,13 +111,11 @@ function ControlKeysTab({
   keys,
   loading,
   error,
-  headerExtra,
 }: {
   zoneId: string;
   keys: ControlKey[];
   loading: boolean;
   error: string | null;
-  headerExtra: ReactNode;
 }) {
   const toast = useToast();
   const rotateKey = useRotateControlKey(zoneId);
@@ -218,16 +185,8 @@ function ControlKeysTab({
 
   return (
     <>
-      <ResourceWorkspace
-        title="Control API"
-        description="Programmatic, scoped automation of zone management."
-        breadcrumbs={[
-          { label: "Console", to: "/app" },
-          { label: "Services", to: "/app/services" },
-          { label: "Control API" },
-        ]}
+      <ResourceTable
         primaryAction={{ label: "New control key", onClick: () => setCreateOpen(true) }}
-        headerExtra={headerExtra}
         rows={keys}
         loading={loading}
         columns={columns}
@@ -239,10 +198,8 @@ function ControlKeysTab({
             k.id.toLowerCase().includes(q) ||
             k.scopes.some((s) => s.toLowerCase().includes(q)),
         }}
-        sortOptions={[
-          { id: "name", label: "Name" },
-          { id: "recent", label: "Newest" },
-        ]}
+        columnSortOptions={NAME_AND_DATE_SORT}
+        sortValues={{ name: (row) => row.name, created: (row) => Date.parse(row.createdAt) }}
         empty={{
           title: error ? "Could not load control keys" : "No control keys yet",
           description:
@@ -1244,7 +1201,7 @@ function verbTone(verb: string): "muted" | "warning" | "danger" {
   return "muted";
 }
 
-function ReferenceTab({ zoneSlug, headerExtra }: { zoneSlug: string; headerExtra: ReactNode }) {
+function ReferenceTab({ zoneSlug }: { zoneSlug: string }) {
   const [noun, setNoun] = useState("all");
   const [verb, setVerb] = useState("all");
 
@@ -1284,15 +1241,7 @@ function ReferenceTab({ zoneSlug, headerExtra }: { zoneSlug: string; headerExtra
   ];
 
   return (
-    <ResourceWorkspace
-      title="Control API"
-      description="Programmatic, scoped automation of zone management."
-      breadcrumbs={[
-        { label: "Console", to: "/app" },
-        { label: "Services", to: "/app/services" },
-        { label: "Control API" },
-      ]}
-      headerExtra={headerExtra}
+    <ResourceTable
       toolbarExtra={
         <div className="ml-auto">
           <InfoHint

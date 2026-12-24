@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { useSearch } from "@tanstack/react-router";
 
+import type { ColumnSortOption } from "@/components/console/resourceSort";
 import { ModulePage } from "@/components/console/ModulePage";
 import {
   Button,
@@ -38,33 +39,7 @@ export interface WorkspaceEmpty {
   description: string;
 }
 
-export function ResourceWorkspace<T>({
-  title,
-  description,
-  breadcrumbs,
-  titleAccessory,
-  primaryAction,
-  rows,
-  loading,
-  columns,
-  rowKey,
-  search,
-  filters,
-  sortOptions,
-  sortComparators,
-  sortValues,
-  initialSort,
-  pageSize = 8,
-  feed,
-  empty,
-  detail,
-  headerExtra,
-  toolbarExtra,
-}: {
-  title: string;
-  description: string;
-  breadcrumbs: Crumb[];
-  titleAccessory?: ReactNode;
+interface ResourceTableProps<T> {
   primaryAction?: { label: string; onClick: () => void };
   rows: T[];
   loading: boolean;
@@ -76,6 +51,7 @@ export function ResourceWorkspace<T>({
   // this only renders the shared control and reports selections via each group's onChange.
   filters?: FilterGroup[];
   sortOptions?: SortOption[];
+  columnSortOptions?: ColumnSortOption[];
   // Comparator per sort option id. When provided, the selected dropdown option orders the
   // rows; without it the sort dropdown is inert (legacy behavior preserved for callers that
   // do not pass comparators).
@@ -99,19 +75,62 @@ export function ResourceWorkspace<T>({
     // Optional custom leading icon for the drawer header. Defaults to an initials monogram.
     icon?: (row: T) => ReactNode;
   };
-  headerExtra?: ReactNode;
   // Inline controls rendered in the toolbar (search) row itself, after the filter/sort
   // controls and before any right-aligned primary action. Use for page-specific compact
   // controls that belong on the same line as search rather than in a separate block.
   toolbarExtra?: ReactNode;
+}
+
+export function ResourceWorkspace<T>({
+  title,
+  description,
+  breadcrumbs,
+  titleAccessory,
+  ...table
+}: ResourceTableProps<T> & {
+  title: string;
+  description: string;
+  breadcrumbs: Crumb[];
+  titleAccessory?: ReactNode;
 }) {
+  return (
+    <ModulePage
+      title={title}
+      description={description}
+      breadcrumbs={breadcrumbs}
+      titleAccessory={titleAccessory}
+    >
+      <ResourceTable {...table} />
+    </ModulePage>
+  );
+}
+
+export function ResourceTable<T>({
+  primaryAction,
+  rows,
+  loading,
+  columns,
+  rowKey,
+  search,
+  filters,
+  sortOptions,
+  columnSortOptions,
+  sortComparators,
+  sortValues,
+  initialSort,
+  pageSize = 8,
+  feed,
+  empty,
+  detail,
+  toolbarExtra,
+}: ResourceTableProps<T>) {
   // A citation or guided link can arrive with ?focus=<slug>, which pre-fills the search so
   // the page opens narrowed to the exact item the operator was sent to.
   const focusParam = useSearch({ strict: false }) as { focus?: string };
   const initialFocus = typeof focusParam.focus === "string" ? focusParam.focus : "";
   const [query, setQuery] = useState(initialFocus);
   const [sortChoice, setSortChoice] = useState(sortOptions?.[0]?.id ?? "");
-  const [sort, setSort] = useState<SortState | undefined>(initialSort);
+  const [sort, setSort] = useState<SortState | undefined>(initialSort ?? columnSortOptions?.[0]);
   const [page, setPage] = useState(1);
   const [pageSizeValue, setPageSizeValue] = useState(pageSize);
   const [selected, setSelected] = useState<T | null>(null);
@@ -204,15 +223,23 @@ export function ResourceWorkspace<T>({
 
   const noMatches = (searchActive || filtersActive) && paged.length === 0;
 
-  return (
-    <ModulePage
-      title={title}
-      description={description}
-      breadcrumbs={breadcrumbs}
-      titleAccessory={titleAccessory}
-    >
-      {headerExtra ? <div className="mb-4">{headerExtra}</div> : null}
+  // Keep ordering separate from filtersActive: sorting cannot exclude rows.
+  const groups = [...(filters ?? [])];
+  if (columnSortOptions?.length) {
+    const current = columnSortOptions.find(
+      (option) => option.column === sort?.column && option.direction === sort.direction,
+    );
+    groups.push({
+      id: "sort",
+      label: "Sort by",
+      options: columnSortOptions,
+      value: current?.id ?? "",
+      onChange: (id) => setSort(columnSortOptions.find((option) => option.id === id)),
+    });
+  }
 
+  return (
+    <>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <SearchInput
           placeholder={search.placeholder}
@@ -222,7 +249,7 @@ export function ResourceWorkspace<T>({
           aria-label={search.placeholder}
           className="w-full sm:w-72"
         />
-        {filters && filters.length > 0 && !controlsLocked ? <FilterMenu groups={filters} /> : null}
+        {groups.length > 0 && !controlsLocked ? <FilterMenu groups={groups} /> : null}
         {sortOptions && sortOptions.length > 0 ? (
           <div className="w-44">
             <Select
@@ -320,7 +347,7 @@ export function ResourceWorkspace<T>({
           {selected ? detail.render(selected) : null}
         </Drawer>
       ) : null}
-    </ModulePage>
+    </>
   );
 }
 

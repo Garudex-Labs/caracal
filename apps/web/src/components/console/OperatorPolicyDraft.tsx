@@ -411,7 +411,7 @@ export function OperatorPolicyDraft({
       </div>
 
       {segments.length > 0 ? (
-        <SegmentedTabs segments={segments} />
+        <SegmentedTabs label="Policy draft" segments={segments} />
       ) : draft.clarifications.length > 0 ? (
         <div className="rounded-lg border border-border bg-background/40 p-3">
           <div className="mb-2 text-sm font-medium text-foreground">Needs clarification</div>

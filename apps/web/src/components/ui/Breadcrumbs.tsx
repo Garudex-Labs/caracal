@@ -11,7 +11,13 @@ export interface Crumb {
   to?: string;
 }
 
-export function Breadcrumbs({ items }: { items: Crumb[] }) {
+export function Breadcrumbs({
+  items,
+  pageHeading = false,
+}: {
+  items: Crumb[];
+  pageHeading?: boolean;
+}) {
   return (
     <nav
       aria-label="Breadcrumb"
@@ -20,16 +26,20 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
       {items.map((item, index) => {
         const last = index === items.length - 1;
         return (
-          <span key={`${item.label}-${index}`} className="flex items-center gap-1.5">
+          <div key={`${item.label}-${index}`} className="flex items-center gap-1.5">
             {item.to && !last ? (
               <Link to={item.to} className="transition-colors hover:text-foreground">
                 {item.label}
               </Link>
+            ) : last && pageHeading ? (
+              <h1 aria-current="page" className="font-medium text-foreground">
+                {item.label}
+              </h1>
             ) : (
               <span className={last ? "font-medium text-foreground" : undefined}>{item.label}</span>
             )}
             {!last ? <span className="text-border">/</span> : null}
-          </span>
+          </div>
         );
       })}
     </nav>

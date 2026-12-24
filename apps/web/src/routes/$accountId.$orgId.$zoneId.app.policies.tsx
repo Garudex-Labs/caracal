@@ -7,7 +7,7 @@ This file defines the unified Policies workspace covering policy sets and the po
 import { appLink } from "@/platform/nav/appLink";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { PolicyEditorModal } from "@/components/console/PolicyEditor";
 import { CreatedBy } from "@/components/console/CreatedBy";
@@ -16,8 +16,9 @@ import {
   DetailField,
   DetailGroup,
   Mono,
-  ResourceWorkspace,
+  ResourceTable,
 } from "@/components/console/ResourceWorkspace";
+import { NAME_AND_DATE_SORT } from "@/components/console/resourceSort";
 import { ZoneScopedPage } from "@/components/console/ZoneScope";
 import {
   Badge,
@@ -91,6 +92,7 @@ interface QuickDeployTarget {
 function PolicyWorkspaceRoute() {
   return (
     <ZoneScopedPage
+      framed
       title="Policies"
       description="Author authorization rules and the policy sets that enforce them."
       breadcrumbs={[{ label: "Console", to: appLink() }, { label: "Policies" }]}
@@ -148,37 +150,36 @@ function PolicyWorkspace({ zoneId }: { zoneId: string }) {
   const policies = usePolicies(zoneId);
   const policySets = usePolicySets(zoneId);
 
-  const tabsNode = (
+  return (
     <Tabs
+      label="Policies"
       tabs={[
         { id: "sets", label: "Policy Sets", count: policySets.data?.length },
         { id: "policies", label: "Policies", count: policies.data?.length },
       ]}
       active={tab}
       onChange={(id) => setTab(id as TabId)}
-    />
-  );
-
-  return tab === "sets" ? (
-    <PolicySetsTab
-      zoneId={zoneId}
-      policies={policies.data ?? []}
-      headerExtra={tabsNode}
-      autoCreate={autoCreateSet}
-      onAutoCreateHandled={() => setAutoCreateSet(false)}
-    />
-  ) : (
-    <PoliciesTab
-      zoneId={zoneId}
-      policySets={policySets.data ?? []}
-      headerExtra={tabsNode}
-      autoCreate={autoCreatePolicy}
-      onAutoCreateHandled={() => setAutoCreatePolicy(false)}
-      onSetupEnforcement={() => {
-        setTab("sets");
-        setAutoCreateSet(true);
-      }}
-    />
+    >
+      {tab === "sets" ? (
+        <PolicySetsTab
+          zoneId={zoneId}
+          policies={policies.data ?? []}
+          autoCreate={autoCreateSet}
+          onAutoCreateHandled={() => setAutoCreateSet(false)}
+        />
+      ) : (
+        <PoliciesTab
+          zoneId={zoneId}
+          policySets={policySets.data ?? []}
+          autoCreate={autoCreatePolicy}
+          onAutoCreateHandled={() => setAutoCreatePolicy(false)}
+          onSetupEnforcement={() => {
+            setTab("sets");
+            setAutoCreateSet(true);
+          }}
+        />
+      )}
+    </Tabs>
   );
 }
 
@@ -187,13 +188,11 @@ function PolicyWorkspace({ zoneId }: { zoneId: string }) {
 function PolicySetsTab({
   zoneId,
   policies,
-  headerExtra,
   autoCreate = false,
   onAutoCreateHandled,
 }: {
   zoneId: string;
   policies: Policy[];
-  headerExtra: ReactNode;
   autoCreate?: boolean;
   onAutoCreateHandled?: () => void;
 }) {
@@ -288,11 +287,7 @@ function PolicySetsTab({
 
   return (
     <>
-      <ResourceWorkspace
-        title="Policies"
-        description="Author authorization rules and the policy sets that enforce them."
-        breadcrumbs={[{ label: "Console", to: appLink() }, { label: "Policies" }]}
-        headerExtra={headerExtra}
+      <ResourceTable
         primaryAction={{
           label: "New policy set",
           onClick: () => setComposer({ mode: "create" }),
@@ -308,10 +303,8 @@ function PolicySetsTab({
             (ps.description ?? "").toLowerCase().includes(q) ||
             ps.id.toLowerCase().includes(q),
         }}
-        sortOptions={[
-          { id: "name", label: "Name" },
-          { id: "recent", label: "Newest" },
-        ]}
+        columnSortOptions={NAME_AND_DATE_SORT}
+        sortValues={{ name: (row) => row.name, created: (row) => Date.parse(row.created_at) }}
         empty={{
           title: query.isError ? "Could not load policy sets" : "No policy sets yet",
           description: query.isError
@@ -1192,14 +1185,12 @@ function SimulationResult({ result }: { result: SimulateResult }) {
 function PoliciesTab({
   zoneId,
   policySets,
-  headerExtra,
   autoCreate = false,
   onAutoCreateHandled,
   onSetupEnforcement,
 }: {
   zoneId: string;
   policySets: PolicySet[];
-  headerExtra: ReactNode;
   autoCreate?: boolean;
   onAutoCreateHandled?: () => void;
   onSetupEnforcement: () => void;
@@ -1319,11 +1310,7 @@ function PoliciesTab({
 
   return (
     <>
-      <ResourceWorkspace
-        title="Policies"
-        description="Author authorization rules and the policy sets that enforce them."
-        breadcrumbs={[{ label: "Console", to: appLink() }, { label: "Policies" }]}
-        headerExtra={headerExtra}
+      <ResourceTable
         primaryAction={{ label: "New policy", onClick: () => setEditor({ mode: "create" }) }}
         rows={rows}
         loading={query.isLoading}
@@ -1336,10 +1323,8 @@ function PoliciesTab({
             (p.description ?? "").toLowerCase().includes(q) ||
             p.id.toLowerCase().includes(q),
         }}
-        sortOptions={[
-          { id: "name", label: "Name" },
-          { id: "recent", label: "Newest" },
-        ]}
+        columnSortOptions={NAME_AND_DATE_SORT}
+        sortValues={{ name: (row) => row.name, created: (row) => Date.parse(row.created_at) }}
         empty={{
           title: query.isError ? "Could not load policies" : "No policies yet",
           description: query.isError

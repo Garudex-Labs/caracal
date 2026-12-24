@@ -145,9 +145,9 @@ function LeftRail() {
         <div className="flex justify-start">
           <LicenseBanner />
         </div>
-        <h1 className="text-[1.9rem] font-medium leading-[1.05] tracking-tight text-foreground xl:text-[2.2rem]">
+        <p className="text-[1.9rem] font-medium leading-[1.05] tracking-tight text-foreground xl:text-[2.2rem]">
           Authority, not credentials, for AI agents.
-        </h1>
+        </p>
         <div className="flex flex-wrap items-center gap-2">
           <a
             href="/docs"

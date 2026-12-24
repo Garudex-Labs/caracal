@@ -365,5 +365,5 @@ export function OperatorEvidence({ entries }: { entries: EvidenceView[] }) {
       </div>
     );
   }
-  return <SegmentedTabs segments={segments} />;
+  return <SegmentedTabs label="Operator evidence" segments={segments} />;
 }

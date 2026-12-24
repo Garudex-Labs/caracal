@@ -35,6 +35,8 @@ describe('Console focus ring treatment', () => {
   it('renders every tab with the button focus ring', () => {
     const html = renderToStaticMarkup(
       createElement(Tabs, {
+        label: 'Resource',
+        children: 'Overview panel',
         tabs: [
           { id: 'overview', label: 'Overview' },
           { id: 'operations', label: 'Operations', count: 2 },

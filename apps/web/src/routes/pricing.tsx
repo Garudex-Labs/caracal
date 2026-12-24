@@ -70,7 +70,7 @@ function PricingPage() {
       <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">
         {PLANS.map((p) => (
           <div key={p.name} className="flex flex-col rounded-lg border border-border bg-card p-6">
-            <h3 className="text-lg font-semibold tracking-tight">{p.name}</h3>
+            <h2 className="text-lg font-semibold tracking-tight">{p.name}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{p.blurb}</p>
             <div className="mt-6 flex items-baseline gap-1">
               <span className="text-4xl font-medium tracking-tight">{p.price}</span>

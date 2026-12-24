@@ -12,7 +12,7 @@ import { ADAPTIVE_HIGHLIGHT, highlightCode } from "@/lib/codeHighlight";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Caracal" },
+      { title: "Caracal · Authority, not credentials, for AI agents" },
       {
         name: "description",
         content:
@@ -40,6 +40,7 @@ export const Route = createFileRoute("/")({
 function Home() {
   return (
     <>
+      <h1 className="sr-only">Caracal · Authority, not credentials, for AI agents</h1>
       <ReadmeSection />
       <FeaturesSection />
       <FrameworkSection />
@@ -632,9 +633,9 @@ defer resp.Body.Close()`,
   return (
     <section className="border-b border-border px-4 py-10 sm:px-6 md:px-10 md:py-14">
       <SectionLabel>Trust Layer</SectionLabel>
-      <h3 className="mt-6 max-w-2xl text-2xl font-medium tracking-tight md:text-3xl">
+      <h2 className="mt-6 max-w-2xl text-2xl font-medium tracking-tight md:text-3xl">
         One SDK to give agents short-lived, gateway-routed authority in TypeScript, Python, or Go.
-      </h3>
+      </h2>
 
       <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div className="overflow-hidden rounded-lg border border-border bg-card">

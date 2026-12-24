@@ -649,6 +649,8 @@ function OperatorWorkspace() {
       }
     >
       <section className="relative flex min-h-0 min-w-0 flex-col bg-background">
+        <title>Caracal Operator · Caracal</title>
+        <h1 className="sr-only">Caracal Operator</h1>
         {/* A thin header bar above the chat that carries the workspace breadcrumb, the trust
             marker, and the full-screen toggle on one row, so the tall module header is reclaimed
             for the chat. In full screen the Caracal logo replaces the breadcrumb on the left.
