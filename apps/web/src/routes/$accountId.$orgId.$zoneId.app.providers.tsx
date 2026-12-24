@@ -7,7 +7,7 @@ This file defines the Providers route.
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
-import { ProviderFormModal, TEST_STATUS } from "@/components/console/ProviderForm";
+import { ProviderFormModal, ProviderTestBadge } from "@/components/console/ProviderForm";
 import { CreatedBy } from "@/components/console/CreatedBy";
 import {
   CopyValue,
@@ -636,7 +636,7 @@ function ProviderConnectivity({ provider, zoneId }: { provider: Provider; zoneId
       {result ? (
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center gap-2">
-            <Badge tone={TEST_STATUS[result.status].tone}>{TEST_STATUS[result.status].label}</Badge>
+            <ProviderTestBadge status={result.status} />
             <span className="text-xs text-muted-foreground">
               {new Date(result.checked_at).toLocaleTimeString()}
             </span>

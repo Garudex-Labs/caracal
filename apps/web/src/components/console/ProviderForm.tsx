@@ -35,7 +35,7 @@ import type {
   ProviderTestResult,
 } from "@/platform/api/types";
 
-export const TEST_STATUS: Record<
+const TEST_STATUS: Record<
   ProviderTestResult["status"],
   { label: string; tone: "success" | "danger" | "warning" }
 > = {
@@ -45,6 +45,11 @@ export const TEST_STATUS: Record<
   endpoint_error: { label: "Unexpected endpoint response", tone: "warning" },
   config_error: { label: "Configuration error", tone: "warning" },
 };
+
+export function ProviderTestBadge({ status }: { status: ProviderTestResult["status"] }) {
+  const { tone, label } = TEST_STATUS[status];
+  return <Badge tone={tone}>{label}</Badge>;
+}
 
 const KIND_OPTIONS: { value: ProviderKind; label: string }[] = [
   { value: "caracal_mandate", label: "Caracal-issued token (Caracal-aware upstream)" },
@@ -891,9 +896,7 @@ export function ProviderFormModal({
         {checkFailed ? (
           <div className="flex flex-col gap-1.5 rounded-lg border border-destructive/25 bg-destructive/5 px-3 py-2.5">
             <div className="flex items-center gap-2">
-              <Badge tone={TEST_STATUS[checkFailed.status].tone}>
-                {TEST_STATUS[checkFailed.status].label}
-              </Badge>
+              <ProviderTestBadge status={checkFailed.status} />
               <span className="text-xs text-muted-foreground">
                 {new Date(checkFailed.checked_at).toLocaleTimeString()}
               </span>

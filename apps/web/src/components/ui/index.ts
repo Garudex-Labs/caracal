@@ -8,6 +8,7 @@ export * from "./Primitives";
 export * from "./Overlay";
 export * from "./ConfirmDialog";
 export * from "./ViewOnly";
+export { useViewOnly, READ_ONLY_BLOCK_MESSAGE, type ViewOnlyState } from "./viewOnlyContext";
 export * from "./Toast";
 export * from "./toastContext";
 export * from "./clipboard";

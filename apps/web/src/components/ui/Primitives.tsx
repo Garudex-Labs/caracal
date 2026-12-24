@@ -15,7 +15,7 @@ import type {
 
 import { cx } from "@/lib/cx";
 import { InfoHint } from "./InfoHint";
-import { useViewOnly, READ_ONLY_BLOCK_MESSAGE } from "./ViewOnly";
+import { useViewOnly, READ_ONLY_BLOCK_MESSAGE } from "./viewOnlyContext";
 
 // The dithering backdrop pulls in a WebGL shader library, so it is code-split and only
 // fetched when an empty state actually renders, keeping the shared primitives chunk lean.

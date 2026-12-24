@@ -53,7 +53,7 @@ export interface SessionUsage {
   failover: boolean;
 }
 
-export const ZERO_USAGE: SessionUsage = {
+const ZERO_USAGE: SessionUsage = {
   inputTokens: 0,
   outputTokens: 0,
   model: null,

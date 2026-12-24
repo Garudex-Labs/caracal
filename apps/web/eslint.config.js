@@ -26,5 +26,15 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": "off",
     },
   },
+  {
+    // TanStack's Vite plugin handles refresh for components registered through these factories.
+    files: ["src/routes/**/*.tsx"],
+    rules: {
+      "react-refresh/only-export-components": [
+        "warn",
+        { allowConstantExport: true, extraHOCs: ["createFileRoute", "createRootRouteWithContext"] },
+      ],
+    },
+  },
   eslintPluginPrettier,
 );
