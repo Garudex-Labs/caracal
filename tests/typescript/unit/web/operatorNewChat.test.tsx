@@ -4,13 +4,13 @@
 // Regression tests for the Operator landing screen before a conversation is open.
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { createElement, type ComponentType } from 'react'
+import { createElement } from 'react'
 import { renderToReadableStream, renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Reasoning, ReasoningContent } from '@/components/ai-elements/reasoning'
 import { ToastProvider } from '@/components/ui/Toast'
-import { Route } from '@/routes/$accountId.$orgId.$zoneId.app.ai.{-$conversationNo}'
+import { NewChatHero } from '@/components/console/NewChatHero'
 
 const loadRenderer = vi.hoisted(() => vi.fn())
 vi.mock('@/components/ai-elements/response', async (importOriginal) => {
@@ -18,25 +18,41 @@ vi.mock('@/components/ai-elements/response', async (importOriginal) => {
   return importOriginal()
 })
 
-vi.mock('@tanstack/react-router', () => ({
-  createFileRoute: () => (options: object) => ({ options, useParams: () => ({}) }),
-  useNavigate: () => vi.fn(),
-  Link: 'a',
-}))
-
+const applications = vi.hoisted(() => vi.fn())
 vi.mock('@/platform/api/hooks', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/platform/api/hooks')>()),
-  useOperatorStatus: () => ({ data: true }),
-  useActiveZone: () => ({ activeZone: { id: 'z1', operator_governed: true } }),
-  useApplications: () => ({ data: [{ id: 'app1' }] }),
+  useApplications: applications,
 }))
 
-function renderNewChat() {
+function renderNewChat(hasApp = true) {
+  applications.mockReturnValue({ data: hasApp ? [{ id: 'app1' }] : [] })
   return renderToStaticMarkup(
     createElement(
       QueryClientProvider,
       { client: new QueryClient() },
-      createElement(ToastProvider, null, createElement(Route.options.component as ComponentType)),
+      createElement(
+        ToastProvider,
+        null,
+        createElement(NewChatHero, {
+          value: '',
+          onChange: vi.fn(),
+          onSubmit: vi.fn(),
+          onPick: vi.fn(),
+          pending: false,
+          zoneId: 'z1',
+          model: null,
+          onModelChange: vi.fn(),
+          controls: {
+            mode: 'ask',
+            onModeChange: vi.fn(),
+            modePending: false,
+            autopilot: false,
+            onAutopilotChange: vi.fn(),
+            autopilotPending: false,
+            autopilotAvailable: true,
+          },
+        }),
+      ),
     ),
   )
 }
@@ -49,6 +65,13 @@ describe('Operator new chat', () => {
     expect(row?.[1]).not.toContain('overflow-x-auto')
     expect(html).toContain('Rotate an application&#x27;s credentials')
     expect(html).toContain('Why was a request denied?')
+  })
+
+  it('leads with registration when the zone has no applications', () => {
+    const html = renderNewChat(false)
+    expect(html.indexOf('Register an application')).toBeGreaterThan(-1)
+    expect(html.indexOf('Register an application')).toBeLessThan(html.indexOf('Grant access to a resource'))
+    expect(applications).toHaveBeenCalledWith('z1')
   })
 
   it('defers the rich renderer until reasoning opens and renders partial markdown', async () => {
