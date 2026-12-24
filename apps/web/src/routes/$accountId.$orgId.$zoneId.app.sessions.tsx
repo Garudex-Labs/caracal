@@ -1280,7 +1280,7 @@ function invocationTone(status: InvocationStatus): "success" | "warning" | "dang
 // Authoritative record of what the session actually did: the durable audit events correlated
 // by the wire `agent_session_id` field, newest first. This is the
 // core of the session audit - it answers "what happened" beyond the current lifecycle state.
-function SessionActivity({ zoneId, sessionId }: { zoneId: string; sessionId: string }) {
+export function SessionActivity({ zoneId, sessionId }: { zoneId: string; sessionId: string }) {
   const activity = useSessionActivity(zoneId, sessionId);
   const events = activity.data?.rows ?? [];
 
@@ -1318,7 +1318,7 @@ function SessionActivity({ zoneId, sessionId }: { zoneId: string; sessionId: str
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-medium text-foreground">
-                      {auditEventLabel(event.event_type)}
+                      {auditEventLabel(event.event_type, event.decision)}
                     </span>
                     {event.decision ? (
                       <Badge tone={auditDecisionTone(event.decision)}>{event.decision}</Badge>
