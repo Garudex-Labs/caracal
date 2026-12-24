@@ -302,6 +302,7 @@ function ZonesPage() {
         sort={sort}
         onSortChange={toggleSort}
         onRowClick={(zone) => setDetailTarget(zone)}
+        rowLabel={(zone) => zone.name}
         empty={
           <EmptyState
             bordered={false}

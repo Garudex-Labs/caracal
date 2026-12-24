@@ -523,9 +523,10 @@ function AuditPage({
     {
       id: "event",
       header: "Event",
+      truncate: true,
       cell: (e) => (
         <div className="min-w-0">
-          <div className="font-medium text-foreground">
+          <div className="truncate font-medium text-foreground">
             {auditEventLabel(e.event_type, e.decision)}
           </div>
           <div className="truncate text-xs text-muted-foreground">
@@ -537,10 +538,13 @@ function AuditPage({
     {
       id: "actor",
       header: "Actor",
+      truncate: true,
       cell: (e) => {
         const name = actorName(e);
         return name ? (
-          <span className="truncate text-sm text-foreground">{name}</span>
+          <span className="block truncate text-sm text-foreground" title={name}>
+            {name}
+          </span>
         ) : (
           <span className="text-sm text-muted-foreground">-</span>
         );
@@ -562,7 +566,7 @@ function AuditPage({
       sortable: true,
       align: "right",
       cell: (e) => (
-        <span className="text-xs text-muted-foreground">
+        <span className="text-xs whitespace-nowrap text-muted-foreground">
           {new Date(e.occurred_at).toLocaleString()}
         </span>
       ),
@@ -578,6 +582,8 @@ function AuditPage({
       loading={feed.isLoading}
       columns={columns}
       rowKey={(e) => e.id}
+      initialSort={{ column: "occurred", direction: "desc" }}
+      sortValues={{ occurred: (e) => Date.parse(e.occurred_at) }}
       pageSize={12}
       feed={{
         hasMore: Boolean(feed.hasNextPage),
@@ -1395,6 +1401,7 @@ function AdminAuditPage({
     {
       id: "action",
       header: "Change",
+      truncate: true,
       cell: (e) => (
         <div className="flex items-center gap-2">
           <Badge tone={methodTone(e.method)}>{e.method}</Badge>
@@ -1413,6 +1420,7 @@ function AdminAuditPage({
     {
       id: "actor",
       header: "Actor",
+      truncate: true,
       cell: (e) => {
         const operator = operatorOf(e.payload_json);
         return (
@@ -1468,7 +1476,7 @@ function AdminAuditPage({
       header: "Occurred",
       align: "right",
       cell: (e) => (
-        <span className="text-xs text-muted-foreground">
+        <span className="text-xs whitespace-nowrap text-muted-foreground">
           {new Date(e.occurred_at).toLocaleString()}
         </span>
       ),
