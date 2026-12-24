@@ -53,6 +53,8 @@ export async function fetchEnabledProviders(): Promise<EnabledProviders> {
   try {
     const response = await fetch(`${config.authBaseUrl}/providers`, {
       credentials: "include",
+      // Sign-in and registration wait for discovery before showing the form.
+      signal: AbortSignal.timeout(5000),
     });
     if (!response.ok) throw new Error("providers request failed");
     return (await response.json()) as EnabledProviders;

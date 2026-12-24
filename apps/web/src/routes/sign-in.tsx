@@ -5,8 +5,9 @@ Caracal, a product of Garudex Labs
 This file defines the sign-in route.
 */
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
+import { AuthPending } from "@/components/auth/AuthBrand";
 import { AuthSplitLayout } from "@/components/auth/AuthSplitLayout";
 import { SocialButtons } from "@/components/auth/SocialButtons";
 import { Button, Field, PasswordField } from "@/components/ui";
@@ -26,12 +27,17 @@ export const Route = createFileRoute("/sign-in")({
     }
     if (await hasSession()) throw redirect({ to: "/app" });
   },
+  loader: fetchEnabledProviders,
+  pendingComponent: AuthPending,
+  pendingMs: 200,
+  pendingMinMs: 0,
   component: SignInPage,
 });
 
 function SignInPage() {
   const navigate = useNavigate();
   const t = content.auth;
+  const providers = Route.useLoaderData();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [revealed, setRevealed] = useState(false);
@@ -39,18 +45,6 @@ function SignInPage() {
   const [typing, setTyping] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [resetAvailable, setResetAvailable] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    fetchEnabledProviders().then((enabled) => {
-      if (!active) return;
-      setResetAvailable(enabled.passwordReset);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -81,13 +75,13 @@ function SignInPage() {
       }
     >
       <div className="flex flex-col gap-5">
-        <SocialButtons callbackURL={`${window.location.origin}/app`} />
+        <SocialButtons enabled={providers.social} callbackURL={`${window.location.origin}/app`} />
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <Field
             label={t.emailLabel}
             type="email"
             autoComplete="email"
-            placeholder="you@company.com"
+            placeholder="richard.hendricks@piedpiper.example"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -114,7 +108,7 @@ function SignInPage() {
               />
               Remember me
             </label>
-            {resetAvailable ? (
+            {providers.passwordReset ? (
               <Link to="/reset" className="text-sm text-muted-foreground hover:text-foreground">
                 {t.forgot}
               </Link>
