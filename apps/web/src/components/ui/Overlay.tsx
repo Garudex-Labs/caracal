@@ -4,11 +4,12 @@ Caracal, a product of Garudex Labs
 
 This file provides the shared modal and drawer overlays for the Console UI.
 */
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { cx } from "@/lib/cx";
 import { IconButton } from "./Primitives";
+import { useDialog } from "./useDialog";
 
 function CloseIcon() {
   return (
@@ -23,22 +24,6 @@ function CloseIcon() {
       <path d="M6 6l12 12M6 18 18 6" />
     </svg>
   );
-}
-
-function useEscape(open: boolean, onClose: () => void) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previous;
-    };
-  }, [open, onClose]);
 }
 
 export function Modal({
@@ -60,7 +45,7 @@ export function Modal({
   dismissible?: boolean;
   width?: string;
 }) {
-  useEscape(open && dismissible, onClose);
+  const dialog = useDialog(open, dismissible ? onClose : undefined);
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:pt-[8vh]">
@@ -69,6 +54,8 @@ export function Modal({
         onClick={dismissible ? onClose : undefined}
       />
       <div
+        ref={dialog}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={title}
@@ -126,7 +113,7 @@ export function Drawer({
   footer?: ReactNode;
   width?: string;
 }) {
-  useEscape(open, onClose);
+  const dialog = useDialog(open, onClose);
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 z-50">
@@ -135,6 +122,8 @@ export function Drawer({
         onClick={onClose}
       />
       <div
+        ref={dialog}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={title}

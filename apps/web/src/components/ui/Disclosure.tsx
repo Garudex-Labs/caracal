@@ -9,6 +9,7 @@ import { createPortal } from "react-dom";
 
 import { cx } from "@/lib/cx";
 import { IconButton } from "./Primitives";
+import { useDialog } from "./useDialog";
 
 function ChevronRight({ className }: { className?: string }) {
   return (
@@ -99,19 +100,7 @@ export function Disclosure({
     setClosing(true);
   }
 
-  // Close the sheet on Escape without also dismissing the parent modal.
-  useEffect(() => {
-    if (!open || closing) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        closeSheet();
-      }
-    };
-    document.addEventListener("keydown", onKey, true);
-    return () => document.removeEventListener("keydown", onKey, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, closing, hasError]);
+  const dialog = useDialog(open && !!surface, closing ? undefined : closeSheet);
 
   const trigger = (
     <button
@@ -144,7 +133,10 @@ export function Disclosure({
     open && surface
       ? createPortal(
           <div
+            ref={dialog}
+            tabIndex={-1}
             role="dialog"
+            aria-modal="true"
             aria-label={title}
             onAnimationEnd={() => {
               if (closing) {
@@ -188,7 +180,18 @@ export function Disclosure({
   // Fallback: no modal surface (rendered outside a modal). Expand inline instead.
   const inline =
     open && !surface ? (
-      <div className="mt-2 flex flex-col gap-4 rounded-lg border border-border p-3">{children}</div>
+      <div
+        className="mt-2 flex flex-col gap-4 rounded-lg border border-border p-3"
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && !hasError) {
+            event.preventDefault();
+            setOpen(false);
+            triggerRef.current?.focus();
+          }
+        }}
+      >
+        {children}
+      </div>
     ) : null;
 
   return (
