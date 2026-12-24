@@ -6,6 +6,7 @@ This file defines the primary landing page.
 */
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { HomeCommand } from "@/components/HomeCommand";
 import { SectionLabel } from "@/components/SiteShell";
 import { ADAPTIVE_HIGHLIGHT, highlightCode } from "@/lib/codeHighlight";
 
@@ -137,32 +138,10 @@ function ReadmeSection() {
           </div>
         </div>
         {edition === "oss" ? (
-          <div className="flex items-center justify-between gap-3 px-4 py-4 font-mono text-xs sm:px-5 sm:text-sm">
-            <span className="truncate">
-              <span className="text-accent-purple">caracal</span>{" "}
-              {cmds[active].replace(/^caracal /, "")}
-            </span>
-            <button
-              className="shrink-0 text-muted-foreground hover:text-foreground"
-              aria-label="copy"
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <rect x="9" y="9" width="13" height="13" rx="2" />
-                <path d="M5 15V5a2 2 0 0 1 2-2h10" />
-              </svg>
-            </button>
-          </div>
+          <HomeCommand key={active} command={cmds[active]} />
         ) : (
-          <div className="flex items-center gap-2 px-4 py-4 font-mono text-xs text-muted-foreground/50 sm:px-5 sm:text-sm">
-            <span className="text-accent-purple/40">caracal enterprise</span> deployment coming
-            soon!!
+          <div className="px-4 py-4 text-sm text-muted-foreground sm:px-5">
+            Enterprise deployment is coming soon.
           </div>
         )}
       </div>
@@ -201,18 +180,31 @@ function TrustedBy() {
         Supported By
       </div>
       <div className="overflow-hidden border-y border-border">
-        <div className="marquee flex w-max gap-12 py-5">
-          {[...supporters, ...supporters].map((s, i) => (
-            <a
-              key={i}
-              href={s.href}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="flex items-center gap-2.5 text-lg font-semibold tracking-tight text-muted-foreground/80 transition hover:text-foreground"
+        <div className="marquee group flex w-max min-w-[200%] py-5 motion-reduce:w-full motion-reduce:min-w-0 has-focus-visible:animate-none has-focus-visible:w-full has-focus-visible:min-w-0">
+          {[false, true].map((duplicate) => (
+            <div
+              key={String(duplicate)}
+              aria-hidden={duplicate || undefined}
+              className={`flex flex-1 items-center justify-around gap-12 pr-12 ${
+                duplicate
+                  ? "motion-reduce:hidden group-has-focus-visible:hidden"
+                  : "motion-reduce:flex-wrap motion-reduce:gap-5 motion-reduce:pr-0 group-has-focus-visible:flex-wrap group-has-focus-visible:gap-5 group-has-focus-visible:pr-0"
+              }`}
             >
-              <span className="shrink-0">{s.logo}</span>
-              {s.name}
-            </a>
+              {supporters.map((s) => (
+                <a
+                  key={s.href}
+                  tabIndex={duplicate ? -1 : undefined}
+                  href={s.href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="flex items-center gap-2.5 text-lg font-semibold tracking-tight text-muted-foreground/80 transition hover:text-foreground"
+                >
+                  <span className="shrink-0">{s.logo}</span>
+                  {s.name}
+                </a>
+              ))}
+            </div>
           ))}
         </div>
       </div>
@@ -285,8 +277,8 @@ function FeaturesSection() {
     },
     {
       n: "04",
-      title: "Stolen tokens are useless.",
-      desc: "Access tokens live minutes and work exactly once. A leaked or replayed token is rejected at the gate and flagged in audit.",
+      title: "Replayed mandates are rejected.",
+      desc: "Mandates are short-lived and single-use. The Gateway rejects repeat requests and records the attempt.",
       chip: <ReplayChip />,
     },
     {
@@ -298,7 +290,7 @@ function FeaturesSection() {
     {
       n: "06",
       title: "One revocation kills the chain.",
-      desc: "Cut off a runaway agent and everything it delegated loses access at once, even responses already streaming stop mid-flight.",
+      desc: "Cut off a runaway agent and its delegates lose access at once. Active streams stop mid-flight.",
       chip: <RevocationChip />,
     },
     {
@@ -321,11 +313,14 @@ function FeaturesSection() {
     },
   ];
   return (
-    <section className="border-b border-border px-4 py-10 sm:px-6 md:px-10 md:py-14">
+    <section className="@container border-b border-border px-4 py-10 sm:px-6 md:px-10 md:py-14">
       <SectionLabel>Features</SectionLabel>
-      <div className="mt-8 grid grid-cols-1 gap-px bg-border sm:grid-cols-2 lg:grid-cols-3 [&>*]:bg-background">
+      <div className="mt-8 grid grid-cols-1 gap-px bg-border @xl:grid-cols-2 @5xl:grid-cols-3 [&>*]:bg-background">
         {feats.map((f) => (
-          <div key={f.n} className="group flex flex-col p-6 transition hover:bg-surface">
+          <div
+            key={f.n}
+            className="group flex flex-col p-4 transition @sm:p-6 @xl:@max-5xl:last:col-span-full hover:bg-surface"
+          >
             <div className="font-mono text-xs text-muted-foreground">{f.n}</div>
             <div className="mt-3 text-[15px] font-semibold tracking-tight">{f.title}</div>
             <p className="mt-1.5 text-sm text-muted-foreground">{f.desc}</p>
@@ -346,11 +341,22 @@ function SecretsChip() {
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
-      threshold: 0.4,
-    });
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false;
+    const update = () => setInView(visible && !motion.matches);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        update();
+      },
+      { threshold: 0.4 },
+    );
     observer.observe(node);
-    return () => observer.disconnect();
+    motion.addEventListener("change", update);
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener("change", update);
+    };
   }, []);
 
   useEffect(() => {
@@ -382,9 +388,9 @@ function SecretsChip() {
   return (
     <div ref={ref} className="space-y-1.5 font-mono text-[10px]">
       <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-card px-2.5 py-1.5">
-        <span className="text-muted-foreground">OPENAI_API_KEY</span>
+        <span className="text-muted-foreground">PiperNet token</span>
         <span
-          className={`text-foreground transition-all duration-500 ${
+          className={`text-foreground motion-safe:transition-all motion-safe:duration-500 ${
             refreshing ? "scale-90 opacity-0 blur-[2px]" : "scale-100 opacity-100 blur-0"
           }`}
         >
@@ -395,7 +401,7 @@ function SecretsChip() {
         <span className="text-muted-foreground">{refreshing ? "rotating" : "expires in"}</span>
         {refreshing ? (
           <span className="flex items-center gap-1 text-accent-purple">
-            <span className="inline-block animate-spin">↻</span>
+            <span className="inline-block motion-safe:animate-spin">↻</span>
             fetching…
           </span>
         ) : (
@@ -409,16 +415,16 @@ function SecretsChip() {
 }
 function DecisionChip() {
   const rows = [
-    ["payments:read", "allow", "text-emerald-600"],
-    ["tickets:write", "deny", "text-rose-600"],
-    ["customer:export", "approval", "text-amber-600"],
+    ["pipernet:read", "allow", "text-emerald-700 dark:text-emerald-300"],
+    ["pipernet:write", "deny", "text-rose-700 dark:text-rose-300"],
+    ["pipernet:export", "approval", "text-amber-700 dark:text-amber-300"],
   ];
   return (
     <div className="space-y-1.5 font-mono text-[10px]">
       {rows.map(([req, decision, color]) => (
         <div
           key={req}
-          className="flex items-center justify-between gap-2 rounded-md border border-border bg-card px-2.5 py-1.5"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card px-2.5 py-1.5"
         >
           <span className="text-muted-foreground">{req}</span>
           <span className="flex items-center gap-1.5">
@@ -434,12 +440,12 @@ function ReplayChip() {
   return (
     <div className="space-y-1.5 font-mono text-[10px]">
       <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-card px-2.5 py-1.5">
-        <span className="text-muted-foreground">token · ttl 15m</span>
-        <span className="text-emerald-600">used once ✓</span>
+        <span className="text-muted-foreground">mandate · TTL 15m</span>
+        <span className="text-emerald-700 dark:text-emerald-300">used once ✓</span>
       </div>
       <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-card px-2.5 py-1.5">
-        <span className="text-muted-foreground">same token again</span>
-        <span className="text-rose-600">replay rejected</span>
+        <span className="text-muted-foreground">same mandate</span>
+        <span className="text-rose-700 dark:text-rose-300">replay rejected</span>
       </div>
     </div>
   );
@@ -461,7 +467,7 @@ function RevocationChip() {
   return (
     <div className="space-y-1 font-mono text-[10px]">
       <div className="flex items-center gap-2">
-        <span className="rounded border border-rose-300 bg-rose-50 px-1.5 py-0.5 text-rose-700">
+        <span className="rounded border border-rose-300 bg-rose-50 px-1.5 py-0.5 text-rose-700 dark:border-rose-800 dark:bg-rose-950 dark:text-rose-200">
           revoked
         </span>
         <span className="text-foreground">agent-7f3a</span>
@@ -472,16 +478,34 @@ function RevocationChip() {
 }
 function AuditChip() {
   const rows = [
-    ["10:50", "agent-7f3a", "allow", "payments:read", "bg-emerald-500 text-white"],
-    ["10:48", "agent-2c1b", "deny", "tickets:write", "bg-rose-500 text-white"],
-    ["10:45", "agent-9d4e", "approval", "customer:read", "bg-amber-500 text-white"],
+    [
+      "10:50",
+      "agent-7f3a",
+      "allow",
+      "pipernet:read",
+      "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200",
+    ],
+    [
+      "10:48",
+      "agent-2c1b",
+      "deny",
+      "pipernet:write",
+      "bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-200",
+    ],
+    [
+      "10:45",
+      "agent-9d4e",
+      "approval",
+      "pipernet:export",
+      "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
+    ],
   ];
   return (
     <div className="overflow-hidden rounded-md border border-border bg-card font-mono text-[10px]">
       {rows.map(([time, agent, decision, scope, tone], i) => (
         <div
           key={agent}
-          className={`flex items-center gap-2 px-2.5 py-1.5 ${i > 0 ? "border-t border-border" : ""}`}
+          className={`flex flex-wrap items-center gap-2 px-2.5 py-1.5 ${i > 0 ? "border-t border-border" : ""}`}
         >
           <span className="text-muted-foreground/70">{time}</span>
           <span className="text-foreground">{agent}</span>
@@ -509,14 +533,14 @@ function ConnectorChip() {
 }
 function StepUpChip() {
   return (
-    <div className="flex items-center gap-1.5 font-mono text-[10px]">
-      <span className="rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-amber-700">
+    <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+      <span className="rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
         challenge
       </span>
       <span className="text-muted-foreground">→</span>
       <span className="rounded-md border border-border bg-card px-2 py-1">proof</span>
       <span className="text-muted-foreground">→</span>
-      <span className="rounded-md border border-emerald-300 bg-emerald-50 px-2 py-1 text-emerald-700">
+      <span className="rounded-md border border-emerald-300 bg-emerald-50 px-2 py-1 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
         granted
       </span>
     </div>
@@ -526,14 +550,14 @@ function SessionsChip() {
   return (
     <div className="space-y-1 font-mono text-[10px]">
       <div className="flex items-center gap-2">
-        <span className="rounded-md border border-border bg-card px-2 py-1">anton</span>
+        <span className="rounded-md border border-border bg-card px-2 py-1">Anton</span>
         <span className="text-muted-foreground">1 credential</span>
       </div>
       <div className="pl-4 text-muted-foreground">
-        ↳ agent-7f3a <span className="text-accent-purple">[triage]</span>
+        ↳ agent-7f3a <span className="text-accent-purple">[read]</span>
       </div>
       <div className="pl-4 text-muted-foreground">
-        ↳ agent-2c1b <span className="text-accent-purple">[refunds]</span>
+        ↳ agent-2c1b <span className="text-accent-purple">[write]</span>
       </div>
     </div>
   );
@@ -575,19 +599,19 @@ if err != nil {
         TypeScript: `// Caracal provisions a bounded session pair and a
 // scoped delegation, then returns a drop-in fetch.
 const governed = caracal.applicationTransport("resource://pipernet", {
-  scopes: ["tickets:read"],
+  scopes: ["pipernet:read"],
 })`,
         Python: `# Caracal provisions a bounded session pair and a
 # scoped delegation, then returns an httpx client.
 governed = caracal.application_transport(
     "resource://pipernet",
-    scopes=["tickets:read"],
+    scopes=["pipernet:read"],
 )`,
         Go: `// Caracal provisions a bounded session pair and a
 // scoped delegation, then returns an *http.Client.
 governed, err := c.ApplicationTransport(nil, "resource://pipernet",
     caracal.ApplicationTransportOptions{
-        Scopes: []string{"tickets:read"},
+        Scopes: []string{"pipernet:read"},
     })
 if err != nil {
     return err
@@ -600,19 +624,19 @@ if err != nil {
       code: {
         TypeScript: `// Each request mints a fresh single-use mandate;
 // the Gateway verifies it and injects the real key.
-const target = caracal.gatewayRequest("resource://pipernet", "/tickets")
+const target = caracal.gatewayRequest("resource://pipernet", "/files")
 const response = await governed(target.url)
 
 console.log(await response.text())`,
         Python: `# Each request mints a fresh single-use mandate;
 # the Gateway verifies it and injects the real key.
-target = caracal.gateway_request("resource://pipernet", "/tickets")
+target = caracal.gateway_request("resource://pipernet", "/files")
 response = await governed.get(target.url)
 
 print(response.text)`,
         Go: `// Each request mints a fresh single-use mandate;
 // the Gateway verifies it and injects the real key.
-target, err := c.GatewayRequest("resource://pipernet", "/tickets")
+target, err := c.GatewayRequest("resource://pipernet", "/files")
 if err != nil {
     return err
 }
