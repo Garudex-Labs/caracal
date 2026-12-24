@@ -33,6 +33,7 @@ interface Service {
   command: string;
   to: string;
   image: string;
+  imageLarge: string;
   imageAlt: string;
   tagline: string;
 }
@@ -61,7 +62,8 @@ const SERVICES: Service[] = [
     name: "Launcher",
     command: "caracal run",
     to: "/services/run",
-    image: "/launcher.png",
+    image: "/launcher.webp",
+    imageLarge: "/launcher-large.webp",
     imageAlt: "Launcher workload configuration preview",
     tagline: "Launch workloads with injected credentials.",
   },
@@ -70,7 +72,8 @@ const SERVICES: Service[] = [
     name: "Control API",
     command: "HTTP /v1",
     to: "/services/control",
-    image: "/control.png",
+    image: "/control.webp",
+    imageLarge: "/control-large.webp",
     imageAlt: "Control API keys and automation preview",
     tagline: "Programmatic administration for automation.",
   },
@@ -152,6 +155,8 @@ function ServicesPage() {
               >
                 <img
                   src={service.image}
+                  srcSet={`${service.image} 640w, ${service.imageLarge} 1280w`}
+                  sizes="(min-width: 80rem) 25vw, (min-width: 40rem) 50vw, 100vw"
                   alt={service.imageAlt}
                   className="aspect-16/10 w-full border-b border-border object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
                 />

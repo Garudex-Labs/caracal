@@ -30,12 +30,12 @@ interface SetupStep extends Step {
 //   application: { type: "image", src: "/guides/register-app.png", alt: "Application form" }
 //   provider:    { type: "video", href: "https://youtu.be/VIDEO_ID", alt: "Connecting a provider" }
 const STEP_MEDIA: Record<string, StepMedia | undefined> = {
-  orientation: { type: "image", src: "/steps/1.png", alt: "Zone access building blocks" },
-  application: { type: "image", src: "/steps/2.png", alt: "Register an application" },
-  provider: { type: "image", src: "/steps/3.png", alt: "Connect a provider" },
-  resource: { type: "image", src: "/steps/4.png", alt: "Define a resource" },
-  policy: { type: "image", src: "/steps/5.png", alt: "Activate a policy" },
-  verify: { type: "image", src: "/steps/6.png", alt: "Verify access" },
+  orientation: { type: "image", src: "/steps/1.webp", alt: "Zone access building blocks" },
+  application: { type: "image", src: "/steps/2.webp", alt: "Register an application" },
+  provider: { type: "image", src: "/steps/3.webp", alt: "Connect a provider" },
+  resource: { type: "image", src: "/steps/4.webp", alt: "Define a resource" },
+  policy: { type: "image", src: "/steps/5.webp", alt: "Activate a policy" },
+  verify: { type: "image", src: "/steps/6.webp", alt: "Verify access" },
 };
 
 function PlayIcon({ className }: { className?: string }) {
