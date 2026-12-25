@@ -4,9 +4,10 @@ Caracal, a product of Garudex Labs
 
 This file renders unified social sign-in options for Community Edition.
 */
+import { Await } from "@tanstack/react-router";
 import { useState, type ReactElement } from "react";
 
-import { signIn, type SocialProvider } from "@/platform/auth";
+import { signIn, type EnabledProviders, type SocialProvider } from "@/platform/auth";
 
 function GoogleMark() {
   return (
@@ -47,6 +48,27 @@ const PROVIDER_META: { id: SocialProvider; label: string; mark: () => ReactEleme
 ];
 
 export function SocialButtons({
+  providers,
+  callbackURL,
+}: {
+  providers: Promise<EnabledProviders>;
+  callbackURL: string;
+}) {
+  return (
+    <Await
+      promise={providers}
+      fallback={
+        <p role="status" className="grid h-32 place-items-center text-sm text-muted-foreground">
+          Loading sign-in options…
+        </p>
+      }
+    >
+      {({ social }) => <ProviderButtons enabled={social} callbackURL={callbackURL} />}
+    </Await>
+  );
+}
+
+function ProviderButtons({
   callbackURL,
   enabled,
 }: {

@@ -4,7 +4,7 @@ Caracal, a product of Garudex Labs
 
 This file defines the sign-in route.
 */
-import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
+import { Await, createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { AuthPending } from "@/components/auth/AuthBrand";
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/sign-in")({
     }
     if (await hasSession()) throw redirect({ to: "/app" });
   },
-  loader: fetchEnabledProviders,
+  loader: () => ({ providers: fetchEnabledProviders() }),
   pendingComponent: AuthPending,
   pendingMs: 200,
   pendingMinMs: 0,
@@ -37,7 +37,7 @@ export const Route = createFileRoute("/sign-in")({
 function SignInPage() {
   const navigate = useNavigate();
   const t = content.auth;
-  const providers = Route.useLoaderData();
+  const { providers } = Route.useLoaderData();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [revealed, setRevealed] = useState(false);
@@ -75,7 +75,7 @@ function SignInPage() {
       }
     >
       <div className="flex flex-col gap-5">
-        <SocialButtons enabled={providers.social} callbackURL={`${window.location.origin}/app`} />
+        <SocialButtons providers={providers} callbackURL={`${window.location.origin}/app`} />
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <Field
             label={t.emailLabel}
@@ -108,11 +108,15 @@ function SignInPage() {
               />
               Remember me
             </label>
-            {providers.passwordReset ? (
-              <Link to="/reset" className="text-sm text-muted-foreground hover:text-foreground">
-                {t.forgot}
-              </Link>
-            ) : null}
+            <Await promise={providers} fallback={<></>}>
+              {({ passwordReset }) =>
+                passwordReset ? (
+                  <Link to="/reset" className="text-sm text-muted-foreground hover:text-foreground">
+                    {t.forgot}
+                  </Link>
+                ) : null
+              }
+            </Await>
           </div>
 
           {error ? <p className="text-sm text-destructive">{error}</p> : null}

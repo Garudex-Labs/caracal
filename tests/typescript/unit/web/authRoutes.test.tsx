@@ -5,7 +5,7 @@
 // @vitest-environment jsdom
 
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router'
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { ToastProvider } from '@/components/ui/Toast'
@@ -48,16 +48,20 @@ it.each(['/sign-in', '/sign-up', '/reset'])('uses the theme-aware Caracal mark o
   expect([...home.querySelectorAll('img')].map((img) => img.getAttribute('src'))).toEqual(['/caracal_sq_light.png', '/caracal_sq.png'])
 })
 
-it.each(['/sign-in', '/sign-up'])('renders a complete form from one provider request on %s', async (path) => {
+it.each(['/sign-in', '/sign-up'])('keeps email usable while one provider request is pending on %s', async (path) => {
   const response = Promise.withResolvers<Response>()
   const request = vi.fn(() => response.promise)
   visit(path, request)
   await waitFor(() => expect(request).toHaveBeenCalled())
   await screen.findByRole('status')
-  expect(screen.queryByRole('textbox', { name: 'Email' })).toBeNull()
-  response.resolve(Response.json(providers))
-  await screen.findByRole('textbox', { name: 'Email' })
-  expect(screen.getAllByRole('button', { name: /Continue with/ })).toHaveLength(2)
+  const email = await screen.findByRole('textbox', { name: 'Email' })
+  await act(async () => {
+    fireEvent.change(email, { target: { value: 'alice@example.com' } })
+  })
+  expect(screen.queryByText(/Continue with|Forgot/)).toBeNull()
+  await act(async () => response.resolve(Response.json(providers)))
+  expect(await screen.findAllByRole('button', { name: /Continue with/ })).toHaveLength(2)
+  expect(screen.getByDisplayValue('alice@example.com')).toBe(email)
   expect(Boolean(screen.queryByRole('link', { name: /Forgot/ }))).toBe(path === '/sign-in')
   expect(request).toHaveBeenCalledTimes(1)
 })
@@ -68,6 +72,7 @@ it('keeps email sign-in available if discovery fails', async () => {
     vi.fn(async () => new Response(null, { status: 503 })),
   )
   await screen.findByRole('textbox', { name: 'Email' })
+  await waitFor(() => expect(screen.queryByRole('status')).toBeNull())
   expect(screen.queryByText(/Continue with|Forgot/)).toBeNull()
 })
 

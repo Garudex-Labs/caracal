@@ -19,7 +19,7 @@ export const Route = createFileRoute("/sign-up")({
   beforeLoad: async () => {
     if (await hasSession()) throw redirect({ to: "/app" });
   },
-  loader: fetchEnabledProviders,
+  loader: () => ({ providers: fetchEnabledProviders() }),
   pendingComponent: AuthPending,
   pendingMs: 200,
   pendingMinMs: 0,
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/sign-up")({
 function SignUpPage() {
   const navigate = useNavigate();
   const t = content.auth;
-  const providers = Route.useLoaderData();
+  const { providers } = Route.useLoaderData();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -84,7 +84,7 @@ function SignUpPage() {
         </div>
       ) : (
         <div className="flex flex-col gap-5">
-          <SocialButtons enabled={providers.social} callbackURL={`${window.location.origin}/app`} />
+          <SocialButtons providers={providers} callbackURL={`${window.location.origin}/app`} />
           <form onSubmit={onSubmit} className="flex flex-col gap-4">
             <Field
               label={t.nameLabel}
