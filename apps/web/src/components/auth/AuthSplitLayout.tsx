@@ -8,6 +8,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import { AnimatedCharacters } from "@/components/auth/AnimatedCharacters";
+import { AuthBrand } from "@/components/auth/AuthBrand";
 
 export function AuthSplitLayout({
   title,
@@ -42,13 +43,18 @@ export function AuthSplitLayout({
 
         <div className="relative z-10 max-w-sm space-y-4">
           <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-white/55">
-            <Link to="/legal" className="transition-colors hover:text-white">
-              Privacy Policy
+            <Link
+              to="/legal"
+              search={{ section: "privacy" }}
+              className="transition-colors hover:text-white"
+            >
+              Privacy
             </Link>
-            <Link to="/legal" className="transition-colors hover:text-white">
-              Terms of Service
-            </Link>
-            <Link to="/legal" className="transition-colors hover:text-white">
+            <Link
+              to="/legal"
+              search={{ section: "license" }}
+              className="transition-colors hover:text-white"
+            >
               Licensing
             </Link>
           </nav>
@@ -63,12 +69,7 @@ export function AuthSplitLayout({
 
       <main className="flex items-center justify-center bg-background p-8">
         <div className="w-full max-w-sm">
-          <Link to="/" className="mb-8 flex items-center justify-center gap-2 lg:hidden">
-            <div className="grid h-8 w-8 place-items-center rounded-sm bg-foreground text-sm font-bold text-background">
-              C
-            </div>
-            <span className="font-mono text-base font-semibold tracking-tight">Caracal</span>
-          </Link>
+          <AuthBrand className="mb-8 lg:hidden" />
 
           <div className="mb-8">
             <h1 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>

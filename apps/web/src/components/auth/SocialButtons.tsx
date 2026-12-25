@@ -4,9 +4,10 @@ Caracal, a product of Garudex Labs
 
 This file renders unified social sign-in options for Community Edition.
 */
-import { useEffect, useState, type ReactElement } from "react";
+import { Await } from "@tanstack/react-router";
+import { useState, type ReactElement } from "react";
 
-import { fetchEnabledProviders, signIn, type SocialProvider } from "@/platform/auth";
+import { signIn, type EnabledProviders, type SocialProvider } from "@/platform/auth";
 
 function GoogleMark() {
   return (
@@ -46,20 +47,36 @@ const PROVIDER_META: { id: SocialProvider; label: string; mark: () => ReactEleme
   { id: "github", label: "GitHub", mark: GitHubMark },
 ];
 
-export function SocialButtons({ callbackURL }: { callbackURL: string }) {
-  const [enabled, setEnabled] = useState<SocialProvider[]>([]);
+export function SocialButtons({
+  providers,
+  callbackURL,
+}: {
+  providers: Promise<EnabledProviders>;
+  callbackURL: string;
+}) {
+  return (
+    <Await
+      promise={providers}
+      fallback={
+        <p role="status" className="grid h-32 place-items-center text-sm text-muted-foreground">
+          Loading sign-in options…
+        </p>
+      }
+    >
+      {({ social }) => <ProviderButtons enabled={social} callbackURL={callbackURL} />}
+    </Await>
+  );
+}
+
+function ProviderButtons({
+  callbackURL,
+  enabled,
+}: {
+  callbackURL: string;
+  enabled: SocialProvider[];
+}) {
   const [busy, setBusy] = useState<SocialProvider | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    fetchEnabledProviders().then((providers) => {
-      if (active) setEnabled(providers.social);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const visible = PROVIDER_META.filter(({ id }) => enabled.includes(id));
   if (visible.length === 0) return null;

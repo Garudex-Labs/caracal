@@ -4,11 +4,14 @@ Caracal, a product of Garudex Labs
 
 This file defines the legal route.
 */
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { SectionLabel } from "@/components/SiteShell";
 
 export const Route = createFileRoute("/legal")({
+  validateSearch: (search: Record<string, unknown>): { section?: DocKey } => ({
+    section:
+      search.section === "privacy" || search.section === "license" ? search.section : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Legal · Caracal" },
@@ -59,16 +62,19 @@ const LINKS = [
 type DocKey = keyof typeof DOCS;
 
 function LegalPage() {
-  const [active, setActive] = useState<DocKey>("license");
+  const { section: active = "license" } = Route.useSearch();
   const doc = DOCS[active];
   return (
     <div className="px-4 py-10 sm:px-6 md:px-10 md:py-14">
       <SectionLabel>Legal</SectionLabel>
       <div className="mt-6 flex flex-wrap gap-2">
         {(Object.entries(DOCS) as [DocKey, (typeof DOCS)[DocKey]][]).map(([k, v]) => (
-          <button
+          <Link
             key={k}
-            onClick={() => setActive(k)}
+            to="/legal"
+            search={{ section: k }}
+            activeOptions={{ exact: true }}
+            resetScroll={false}
             className={`rounded-md border px-3 py-1.5 text-xs font-medium transition ${
               active === k
                 ? "border-foreground bg-foreground text-background"
@@ -76,7 +82,7 @@ function LegalPage() {
             }`}
           >
             {v.title}
-          </button>
+          </Link>
         ))}
       </div>
 
@@ -104,7 +110,7 @@ function LegalPage() {
               href={l.href}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center justify-between gap-2 p-4 text-sm font-medium text-muted-foreground transition hover:text-foreground"
+              className="sm:last:odd:col-span-2 flex items-center justify-between gap-2 p-4 text-sm font-medium text-muted-foreground transition hover:text-foreground"
             >
               {l.label}
               <span aria-hidden className="text-muted-foreground">

@@ -7,10 +7,11 @@ This file defines the sign-up route.
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { AuthPending } from "@/components/auth/AuthBrand";
 import { AuthSplitLayout } from "@/components/auth/AuthSplitLayout";
 import { SocialButtons } from "@/components/auth/SocialButtons";
 import { Button, Field, PasswordField } from "@/components/ui";
-import { signUp } from "@/platform/auth";
+import { fetchEnabledProviders, signUp } from "@/platform/auth";
 import { hasSession } from "@/platform/auth/guards";
 import { content } from "@/platform/content/resolver";
 
@@ -18,12 +19,17 @@ export const Route = createFileRoute("/sign-up")({
   beforeLoad: async () => {
     if (await hasSession()) throw redirect({ to: "/app" });
   },
+  loader: () => ({ providers: fetchEnabledProviders() }),
+  pendingComponent: AuthPending,
+  pendingMs: 200,
+  pendingMinMs: 0,
   component: SignUpPage,
 });
 
 function SignUpPage() {
   const navigate = useNavigate();
   const t = content.auth;
+  const { providers } = Route.useLoaderData();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -78,12 +84,12 @@ function SignUpPage() {
         </div>
       ) : (
         <div className="flex flex-col gap-5">
-          <SocialButtons callbackURL={`${window.location.origin}/app`} />
+          <SocialButtons providers={providers} callbackURL={`${window.location.origin}/app`} />
           <form onSubmit={onSubmit} className="flex flex-col gap-4">
             <Field
               label={t.nameLabel}
               autoComplete="name"
-              placeholder="Ada Lovelace"
+              placeholder="Richard Hendricks"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -94,7 +100,7 @@ function SignUpPage() {
               label={t.emailLabel}
               type="email"
               autoComplete="email"
-              placeholder="you@company.com"
+              placeholder="richard.hendricks@piedpiper.example"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}

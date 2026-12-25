@@ -207,7 +207,7 @@ function OnboardingPage() {
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <Field
                 label="Full name"
-                placeholder="Ada Lovelace"
+                placeholder="Richard Hendricks"
                 value={fullName}
                 onChange={(e) => {
                   fullNameEdited.current = true;
@@ -220,7 +220,7 @@ function OnboardingPage() {
               <Field
                 label="Display name"
                 hint="Optional. Defaults to your first name. How you appear in the Console."
-                placeholder="ada"
+                placeholder="richard"
                 value={displayName}
                 onChange={(e) => setDisplayName(sanitizeHandle(e.target.value))}
                 maxLength={HANDLE_MAX}
@@ -262,8 +262,8 @@ function OnboardingPage() {
           <div className="order-2 flex min-w-0 flex-col gap-5 lg:order-1">
             <Field
               label="Zone name"
-              placeholder="e.g. Production"
-              hint="A recognizable name for this environment, like Production, Staging, or Development."
+              placeholder="Pied Piper Production"
+              hint="Use a name that identifies the organization and environment."
               value={zoneName}
               onChange={(e) => setZoneName(e.target.value.slice(0, ZONE_NAME_MAX))}
               maxLength={ZONE_NAME_MAX}
